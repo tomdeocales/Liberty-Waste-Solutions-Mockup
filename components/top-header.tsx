@@ -1,7 +1,8 @@
 "use client"
 
+import { useMemo, useState } from "react"
 import Link from "next/link"
-import { Bell, Search, User } from "lucide-react"
+import { Bell, Search, User, Send, Sparkles, AlertTriangle, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -13,8 +14,57 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Textarea } from "@/components/ui/textarea"
+import { useToast } from "@/hooks/use-toast"
 
 export function TopHeader() {
+  const { toast } = useToast()
+  const [notificationOpen, setNotificationOpen] = useState(false)
+  const [subject, setSubject] = useState("Traffic advisory: Elm St closure")
+  const [message, setMessage] = useState(
+    "AI suggests rerouting trucks 201/334 via Oak St to avoid a 12 min delay. Confirm to notify drivers.",
+  )
+  const [channel] = useState("Driver app & SMS")
+
+  const notifications = useMemo(
+    () => [
+      {
+        id: "n1",
+        title: "Traffic advisory",
+        detail: "Elm St closure adding +12 min. AI reroute available.",
+        time: "2 min ago",
+        route: "Route 201",
+        severity: "high",
+      },
+      {
+        id: "n2",
+        title: "Maintenance warning",
+        detail: "Truck 334 hydraulic variance detected. Consider reassignment.",
+        time: "10 min ago",
+        route: "Route 334",
+        severity: "medium",
+      },
+      {
+        id: "n3",
+        title: "Customer alert",
+        detail: "Summit Apartments overflow risk before 2 PM.",
+        time: "18 min ago",
+        route: "Requests",
+        severity: "medium",
+      },
+    ],
+    [],
+  )
+
+  const handleSend = () => {
+    toast({
+      title: "Notification Sent",
+      description: "Drivers and dispatch received the advisory. Tracking acknowledgements.",
+    })
+    setNotificationOpen(false)
+  }
+
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6">
       <div className="flex items-center gap-4">
@@ -25,12 +75,82 @@ export function TopHeader() {
       </div>
 
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="h-5 w-5 text-muted-foreground" />
-          <Badge className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-accent p-0 text-xs text-accent-foreground">
-            3
-          </Badge>
-        </Button>
+        <Popover open={notificationOpen} onOpenChange={setNotificationOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative group transition hover:ring-[3px] hover:ring-white"
+            >
+              <Bell className="h-5 w-5 text-muted-foreground group-hover:text-white" />
+              <Badge
+                className="absolute -right-1 -top-1 h-5 w-5 rounded-full border border-transparent group-hover:border-white bg-accent p-0 text-xs text-accent-foreground"
+              >
+                3
+              </Badge>
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side="bottom" align="end" className="w-[360px]">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-accent" />
+                <div>
+                  <p className="text-sm font-medium">Notifications</p>
+                  <p className="text-xs text-muted-foreground">Live dispatch updates & alerts</p>
+                </div>
+              </div>
+              <Button variant="ghost" size="sm" className="text-xs">
+                View all
+              </Button>
+            </div>
+
+            <div className="space-y-2">
+              {notifications.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-lg border bg-secondary/40 p-3 text-sm hover:border-accent transition"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle
+                        className={`h-4 w-4 ${
+                          item.severity === "high" ? "text-destructive" : "text-amber-600"
+                        }`}
+                      />
+                      <p className="font-medium">{item.title}</p>
+                    </div>
+                    <span className="text-[11px] text-muted-foreground">{item.time}</span>
+                  </div>
+                  <p className="mt-1 text-muted-foreground text-xs">{item.detail}</p>
+                  <div className="mt-2 flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-1 text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      {item.route}
+                    </span>
+                    <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => setNotificationOpen(false)}>
+                      Open
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 border-t pt-3 space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">Send broadcast</p>
+              <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" />
+              <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} placeholder="Message" />
+              <div className="flex items-center justify-end gap-2">
+                <Button variant="ghost" size="sm" onClick={() => setNotificationOpen(false)}>
+                  Cancel
+                </Button>
+                <Button size="sm" onClick={handleSend}>
+                  <Send className="mr-2 h-4 w-4" />
+                  Send
+                </Button>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
