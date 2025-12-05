@@ -3,23 +3,25 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-const heatmapData = [
-  { day: "Mon", weeks: [4, 3, 5, 2] },
-  { day: "Tue", weeks: [2, 4, 3, 4] },
-  { day: "Wed", weeks: [5, 2, 4, 3] },
-  { day: "Thu", weeks: [3, 5, 2, 5] },
-  { day: "Fri", weeks: [4, 3, 4, 3] },
-]
+export function ServiceFrequencyChart({ customerId }: { customerId: string }) {
+  // Generate deterministic random data based on customerId
+  const seed = customerId.charCodeAt(customerId.length - 1)
+  const heatmapData = [
+    { day: "Mon", weeks: [(seed % 5) + 1, (seed % 4) + 1, (seed % 3) + 2, (seed % 5)] },
+    { day: "Tue", weeks: [(seed % 3) + 1, (seed % 5) + 1, (seed % 4) + 1, (seed % 3) + 2] },
+    { day: "Wed", weeks: [(seed % 4) + 1, (seed % 2) + 1, (seed % 5) + 1, (seed % 4)] },
+    { day: "Thu", weeks: [(seed % 2) + 2, (seed % 5), (seed % 3) + 2, (seed % 5) + 1] },
+    { day: "Fri", weeks: [(seed % 5), (seed % 3) + 2, (seed % 4) + 1, (seed % 2) + 2] },
+  ]
 
-const getIntensityColor = (value: number) => {
-  if (value === 0) return "bg-muted"
-  if (value <= 2) return "bg-accent/40"
-  if (value <= 3) return "bg-accent/60"
-  if (value <= 4) return "bg-accent/80"
-  return "bg-accent"
-}
+  const getIntensityColor = (value: number) => {
+    if (value === 0) return "bg-muted"
+    if (value <= 2) return "bg-accent/40"
+    if (value <= 3) return "bg-accent/60"
+    if (value <= 4) return "bg-accent/80"
+    return "bg-accent"
+  }
 
-export function ServiceFrequencyChart() {
   return (
     <Card className="border-0 shadow-sm">
       <CardHeader className="pb-2">

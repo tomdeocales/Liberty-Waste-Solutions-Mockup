@@ -3,15 +3,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
-const data = [
-  { range: "0-20%", count: 2 },
-  { range: "20-30%", count: 6 },
-  { range: "30-40%", count: 11 },
-  { range: "40-50%", count: 8 },
-  { range: "50%+", count: 4 },
-]
+export function MarginDistributionChart({ customerId }: { customerId: string }) {
+  // Generate deterministic random data based on customerId
+  const seed = customerId.charCodeAt(customerId.length - 1)
+  const data = [
+    { range: "0-20%", count: (seed % 5) + 1 },
+    { range: "20-30%", count: (seed % 8) + 2 },
+    { range: "30-40%", count: (seed % 12) + 4 },
+    { range: "40-50%", count: (seed % 7) + 3 },
+    { range: "50%+", count: (seed % 4) + 1 },
+  ]
 
-export function MarginDistributionChart() {
   return (
     <Card className="border-0 shadow-sm">
       <CardHeader className="pb-2">

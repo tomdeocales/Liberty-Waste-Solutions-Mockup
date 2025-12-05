@@ -30,12 +30,12 @@ export default function CustomersPage() {
 
                 {/* Charts row */}
                 <div className="grid grid-cols-2 gap-4">
-                  <MarginDistributionChart />
-                  <DriverTimeChart />
+                  <MarginDistributionChart customerId={selectedCustomer.id} />
+                  <DriverTimeChart customerId={selectedCustomer.id} />
                 </div>
 
                 {/* Heatmap full width */}
-                <ServiceFrequencyChart />
+                <ServiceFrequencyChart customerId={selectedCustomer.id} />
               </div>
             </div>
 
