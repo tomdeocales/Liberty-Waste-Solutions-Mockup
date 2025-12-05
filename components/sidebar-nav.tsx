@@ -1,0 +1,126 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { cn } from "@/lib/utils"
+import { LayoutDashboard, Map, FileText, ClipboardList, Users, Truck, Settings, ChevronRight } from "lucide-react"
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+
+const navItems = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/routes", label: "Route Planner", icon: Map },
+  { href: "/manifests", label: "Driver Manifests", icon: FileText },
+  { href: "/requests", label: "Service Requests", icon: ClipboardList },
+  { href: "/customers", label: "Customer Insights", icon: Users },
+]
+
+export function SidebarNav() {
+  const pathname = usePathname()
+  const [collapsed, setCollapsed] = useState(false)
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null)
+
+  return (
+    <aside
+      className={cn(
+        "fixed left-0 top-0 z-40 h-screen bg-sidebar text-sidebar-foreground transition-all duration-300 ease-in-out",
+        collapsed ? "w-16" : "w-64",
+      )}
+    >
+      <div className="flex h-full flex-col">
+        {/* Logo */}
+        <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent transition-transform hover:scale-105">
+            <Truck className="h-5 w-5 text-accent-foreground" />
+          </div>
+          <div
+            className={cn(
+              "flex flex-col overflow-hidden transition-all duration-300",
+              collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
+            )}
+          >
+            <span className="text-sm font-semibold leading-tight whitespace-nowrap">Liberty Waste</span>
+            <span className="text-xs text-sidebar-foreground/70 whitespace-nowrap">Solutions</span>
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 space-y-1 px-2 py-4">
+          {navItems.map((item, index) => {
+            const isActive = pathname === item.href
+            const isHovered = hoveredItem === item.href
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onMouseEnter={() => setHoveredItem(item.href)}
+                onMouseLeave={() => setHoveredItem(null)}
+                className={cn(
+                  "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                  isActive
+                    ? "bg-sidebar-accent text-sidebar-primary"
+                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+                )}
+                style={{
+                  animationDelay: `${index * 50}ms`,
+                }}
+              >
+                <item.icon
+                  className={cn(
+                    "h-5 w-5 shrink-0 transition-transform duration-200",
+                    (isActive || isHovered) && "scale-110",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "overflow-hidden transition-all duration-300 whitespace-nowrap",
+                    collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
+                  )}
+                >
+                  {item.label}
+                </span>
+                {/* Active indicator */}
+                {isActive && (
+                  <span
+                    className={cn(
+                      "absolute left-0 h-8 w-1 rounded-r-full bg-sidebar-primary transition-all",
+                      collapsed ? "opacity-100" : "opacity-0",
+                    )}
+                  />
+                )}
+              </Link>
+            )
+          })}
+        </nav>
+
+        {/* Footer */}
+        <div className="border-t border-sidebar-border p-2">
+          <Link
+            href="/settings"
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-foreground group"
+          >
+            <Settings className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:rotate-90" />
+            <span
+              className={cn(
+                "overflow-hidden transition-all duration-300 whitespace-nowrap",
+                collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
+              )}
+            >
+              Settings
+            </span>
+          </Link>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setCollapsed(!collapsed)}
+            className="mt-2 w-full justify-center text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground btn-press"
+          >
+            <span className={cn("transition-transform duration-300", collapsed ? "rotate-0" : "rotate-180")}>
+              <ChevronRight className="h-4 w-4" />
+            </span>
+          </Button>
+        </div>
+      </div>
+    </aside>
+  )
+}
