@@ -33,11 +33,10 @@ export function TopHeader() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="rounded-full">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <User className="h-4 w-4" />
               </div>
-              <span className="text-sm font-medium">Dispatch Admin</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
