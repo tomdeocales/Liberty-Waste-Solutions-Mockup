@@ -216,7 +216,7 @@ export function RequestsTable() {
                       variant="ghost"
                       size="sm"
                       onClick={() => handleSort("customer")}
-                      className="h-auto p-0 font-medium hover:bg-transparent"
+                      className="h-auto p-0 font-medium hover:bg-transparent hover:text-foreground cursor-pointer"
                     >
                       Customer
                       <ArrowUpDown className="ml-2 h-3 w-3" />
@@ -228,7 +228,7 @@ export function RequestsTable() {
                       variant="ghost"
                       size="sm"
                       onClick={() => handleSort("priority")}
-                      className="h-auto p-0 font-medium hover:bg-transparent"
+                      className="h-auto p-0 font-medium hover:bg-transparent hover:text-foreground cursor-pointer"
                     >
                       Priority
                       <ArrowUpDown className="ml-2 h-3 w-3" />
@@ -240,7 +240,7 @@ export function RequestsTable() {
                       variant="ghost"
                       size="sm"
                       onClick={() => handleSort("requestedAt")}
-                      className="h-auto p-0 font-medium hover:bg-transparent"
+                      className="h-auto p-0 font-medium hover:bg-transparent hover:text-foreground cursor-pointer"
                     >
                       Requested
                       <ArrowUpDown className="ml-2 h-3 w-3" />
@@ -253,8 +253,7 @@ export function RequestsTable() {
                 {paginatedData.map((request) => (
                   <TableRow
                     key={request.id}
-                    className="cursor-pointer hover:bg-accent/5"
-                    onClick={() => setSelectedRequest(request)}
+                    className="hover:bg-muted/30"
                   >
                     <TableCell className="font-mono text-xs">{request.id}</TableCell>
                     <TableCell>
@@ -279,10 +278,7 @@ export function RequestsTable() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setSelectedRequest(request)
-                        }}
+                        onClick={() => setSelectedRequest(request)}
                       >
                         View
                       </Button>

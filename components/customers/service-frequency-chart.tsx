@@ -54,6 +54,21 @@ export function ServiceFrequencyChart() {
             </div>
           ))}
         </div>
+
+        <div className="mt-4 flex items-center justify-end gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <div className="h-3 w-3 rounded-sm bg-accent/40" />
+            <span>Low (1-2)</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="h-3 w-3 rounded-sm bg-accent/60" />
+            <span>Medium (3)</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="h-3 w-3 rounded-sm bg-accent" />
+            <span>High (4+)</span>
+          </div>
+        </div>
       </CardContent>
     </Card>
   )

@@ -97,14 +97,14 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-        <DialogHeader>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 gap-0">
+        <DialogHeader className="p-6 pb-2">
+          <div className="flex items-start justify-between pr-8">
+            <div>
               <DialogTitle className="text-lg">Service Request {request.id}</DialogTitle>
               <p className="text-sm text-muted-foreground mt-1">Submitted {request.requestedAt}</p>
             </div>
-            <div className="flex gap-2 shrink-0">
+            <div className="flex gap-2">
               <Badge className={priorityColors[request.priority as keyof typeof priorityColors]}>
                 {request.priority} Priority
               </Badge>
@@ -124,26 +124,26 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
           </div>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 pr-4">
+        <ScrollArea className="flex-1 px-6">
           {!showTruckSelection ? (
             <div className="space-y-4 py-2">
               {/* Customer Info Card */}
               <div className="rounded-lg border bg-secondary/30 p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between">
+                  <div>
                     <h3 className="font-semibold text-lg">{request.customer}</h3>
-                    <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
-                      <MapPin className="h-3.5 w-3.5 shrink-0" />
+                    <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+                      <MapPin className="h-3 w-3" />
                       {request.address}
                     </div>
                     {request.gpsAccuracy && (
                       <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                        <Navigation className="h-3 w-3 shrink-0" />
+                        <Navigation className="h-3 w-3" />
                         GPS Accuracy: {request.gpsAccuracy}
                       </div>
                     )}
                   </div>
-                  <Button variant="outline" size="sm" className="shrink-0">
+                  <Button variant="outline" size="sm" className="focus-visible:ring-0 focus-visible:ring-offset-0">
                     <Navigation className="h-4 w-4 mr-1" />
                     Directions
                   </Button>
@@ -171,20 +171,20 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
 
               {/* Details Grid */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-lg border p-3.5 text-center">
-                  <Package className="h-5 w-5 mx-auto text-muted-foreground" />
-                  <p className="mt-2 font-bold">{request.containerSize}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Container</p>
+                <div className="rounded-lg border p-3 text-center">
+                  <Package className="h-4 w-4 mx-auto text-muted-foreground" />
+                  <p className="mt-1 font-bold">{request.containerSize}</p>
+                  <p className="text-xs text-muted-foreground">Container</p>
                 </div>
-                <div className="rounded-lg border p-3.5 text-center">
-                  <Clock className="h-5 w-5 mx-auto text-muted-foreground" />
-                  <p className="mt-2 font-bold text-sm">{request.requiredByTime || "Flexible"}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Required By</p>
+                <div className="rounded-lg border p-3 text-center">
+                  <Clock className="h-4 w-4 mx-auto text-muted-foreground" />
+                  <p className="mt-1 font-bold text-sm">{request.requiredByTime || "Flexible"}</p>
+                  <p className="text-xs text-muted-foreground">Required By</p>
                 </div>
-                <div className="rounded-lg border p-3.5 text-center">
-                  <Timer className="h-5 w-5 mx-auto text-muted-foreground" />
-                  <p className="mt-2 font-bold">~15 min</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Est. Service</p>
+                <div className="rounded-lg border p-3 text-center">
+                  <Timer className="h-4 w-4 mx-auto text-muted-foreground" />
+                  <p className="mt-1 font-bold">~15 min</p>
+                  <p className="text-xs text-muted-foreground">Est. Service</p>
                 </div>
               </div>
 
@@ -362,7 +362,7 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
 
         <Separator className="my-2" />
 
-        <DialogFooter className="gap-2">
+        <DialogFooter className="gap-2 p-6 pt-2">
           {!showTruckSelection ? (
             <>
               <Button variant="outline" onClick={onClose}>
@@ -402,13 +402,10 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
         {/* Attachment Preview Modal */}
         {previewAttachment && (
           <Dialog open={!!previewAttachment} onOpenChange={() => setPreviewAttachment(null)}>
-            <DialogContent className="max-w-md">
+            <DialogContent className="w-full max-w-[350px] rounded-xl">
               <DialogHeader>
-                <DialogTitle className="flex items-center justify-between">
+                <DialogTitle>
                   {previewAttachment}
-                  <Button variant="ghost" size="icon" onClick={() => setPreviewAttachment(null)}>
-                    <X className="h-4 w-4" />
-                  </Button>
                 </DialogTitle>
               </DialogHeader>
               <div className="aspect-video rounded-lg bg-secondary flex items-center justify-center">
