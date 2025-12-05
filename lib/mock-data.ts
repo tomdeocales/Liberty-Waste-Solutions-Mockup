@@ -271,6 +271,40 @@ export const stopsData: StopData[] = [
   },
 ]
 
+// Route assignments for each truck
+export const truckRoutes: Record<string, StopData[]> = {
+  "201": [
+    // Truck 201 - Downtown/Commercial route
+    { ...stopsData[0], x: 25, y: 30, status: "completed" },
+    { ...stopsData[1], x: 35, y: 42, status: "in-progress" },
+    { ...stopsData[2], x: 45, y: 28, status: "pending" },
+    { ...stopsData[4], x: 52, y: 38, status: "pending" },
+  ],
+  "334": [
+    // Truck 334 - Industrial/East route
+    { ...stopsData[3], id: "6", name: "Tech Park Campus", x: 70, y: 20, status: "completed" },
+    { ...stopsData[0], id: "7", name: "Riverside Medical", x: 78, y: 32, status: "in-progress" },
+    { ...stopsData[2], id: "8", name: "Factory District", x: 85, y: 45, status: "pending" },
+    { ...stopsData[1], id: "9", name: "Warehouse Row", x: 75, y: 58, status: "pending" },
+  ],
+  "182": [
+    // Truck 182 - Residential/North route  
+    { ...stopsData[1], id: "10", name: "Northside Apts", x: 20, y: 15, status: "pending" },
+    { ...stopsData[4], id: "11", name: "Hillview Condos", x: 32, y: 22, status: "pending" },
+    { ...stopsData[2], id: "12", name: "Maple Street", x: 42, y: 18, status: "pending" },
+    { ...stopsData[3], id: "13", name: "Oak Ridge", x: 55, y: 12, status: "pending" },
+    { ...stopsData[0], id: "14", name: "Pine Valley", x: 68, y: 20, status: "pending" },
+  ],
+  "447": [
+    // Truck 447 - South/Residential route
+    { ...stopsData[4], id: "15", name: "Sunset Plaza", x: 18, y: 65, status: "completed" },
+    { ...stopsData[1], id: "16", name: "Garden Homes", x: 28, y: 72, status: "completed" },
+    { ...stopsData[3], id: "17", name: "Lakeside Village", x: 40, y: 68, status: "in-progress" },
+    { ...stopsData[2], id: "18", name: "Meadow Park", x: 52, y: 75, status: "pending" },
+    { ...stopsData[0], id: "19", name: "River Bend", x: 65, y: 70, status: "pending" },
+  ],
+}
+
 export const customersData: CustomerData[] = [
   {
     id: "1",

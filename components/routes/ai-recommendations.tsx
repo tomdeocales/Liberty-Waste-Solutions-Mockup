@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles, RefreshCw, Check, Clock, Fuel, Route, Send, Eye, ChevronDown, ChevronUp } from "lucide-react"
+import { Sparkles, RefreshCw, Send, Clock, Fuel, Route, Eye, ChevronDown, ChevronUp } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import type { StopData } from "@/lib/mock-data"
 import { cn } from "@/lib/utils"
@@ -48,7 +48,7 @@ export function AIRecommendations({ stops, metrics, onReoptimize, onAssign, isOp
           <Badge className="bg-accent/10 text-accent">Optimized</Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4 flex-1 overflow-auto">
+      <CardContent className="space-y-4 flex-1 overflow-y-auto px-2 pt-2">
         {/* Metrics */}
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-lg bg-secondary/50 p-3 text-center">
@@ -146,8 +146,8 @@ export function AIRecommendations({ stops, metrics, onReoptimize, onAssign, isOp
             )}
           </Button>
           <Button variant="outline" className="w-full bg-transparent" onClick={onAssign}>
-            <Check className="mr-2 h-4 w-4" />
-            Assign to Driver
+            <Send className="mr-2 h-4 w-4" />
+            Send to Driver
           </Button>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="ghost" size="sm" className="text-xs" onClick={() => setShowAlternate(!showAlternate)}>

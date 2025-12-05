@@ -10,6 +10,7 @@ const trucks = [
   { id: "334", driver: "Sarah Lewis", capacity: "10 tons", status: "En Route", stops: 6, completed: 3 },
   { id: "182", driver: "Alex Bruno", capacity: "14 tons", status: "Idle", stops: 0, completed: 0 },
   { id: "447", driver: "John Matthews", capacity: "12 tons", status: "Active", stops: 7, completed: 4 },
+  { id: "529", driver: "Maria Garcia", capacity: "12 tons", status: "Active", stops: 9, completed: 6 },
 ]
 
 const statusStyles: Record<string, string> = {

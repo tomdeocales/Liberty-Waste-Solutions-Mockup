@@ -26,7 +26,7 @@ export function TruckSelector({ trucks, selectedTruck, onSelect }: TruckSelector
       <CardHeader className="pb-3 shrink-0">
         <CardTitle className="text-base font-semibold">Available Trucks</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2 flex-1 overflow-auto">
+      <CardContent className="space-y-2 flex-1 overflow-y-auto px-2 pt-2">
         <TooltipProvider>
           {trucks.map((truck) => (
             <Tooltip key={truck.id}>
@@ -42,37 +42,39 @@ export function TruckSelector({ trucks, selectedTruck, onSelect }: TruckSelector
                       : "border-border bg-secondary/50 hover:border-accent/50",
                   )}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={cn(
-                          "flex h-10 w-10 items-center justify-center rounded-lg font-bold transition-colors",
-                          selectedTruck === truck.id
-                            ? "bg-accent text-accent-foreground"
-                            : "bg-primary text-primary-foreground",
-                        )}
-                      >
-                        {truck.id}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className="text-sm font-medium">{truck.driver}</p>
-                          <div className="flex items-center gap-0.5">
-                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                            <span className="text-xs text-muted-foreground">{truck.rating}</span>
-                          </div>
+                  {/* Header row with truck ID and driver info */}
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={cn(
+                        "flex h-10 w-10 items-center justify-center rounded-lg font-bold transition-colors shrink-0",
+                        selectedTruck === truck.id
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-primary text-primary-foreground",
+                      )}
+                    >
+                      {truck.id}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium">{truck.driver}</p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <div className="flex items-center gap-0.5">
+                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                          <span className="text-xs text-muted-foreground">{truck.rating}</span>
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-xs text-muted-foreground">{truck.capacity}</span>
-                          <span className="text-xs text-muted-foreground">•</span>
-                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <Clock className="h-3 w-3" />
-                            {truck.shiftHoursRemaining}
-                          </span>
-                        </div>
+                        <span className="text-xs text-muted-foreground">•</span>
+                        <span className="text-xs text-muted-foreground">{truck.capacity}</span>
+                        <span className="text-xs text-muted-foreground">•</span>
+                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          {truck.shiftHoursRemaining}
+                        </span>
                       </div>
                     </div>
-                    <Badge variant="outline" className={statusStyles[truck.status]}>
+                  </div>
+
+                  {/* Status badge row */}
+                  <div className="mt-2">
+                    <Badge variant="outline" className={cn("w-fit", statusStyles[truck.status])}>
                       {truck.status}
                     </Badge>
                   </div>

@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Truck, Clock, Star, AlertTriangle, Check, Fuel } from "lucide-react"
+import { Truck, Clock, Star, AlertTriangle, Send, Fuel } from "lucide-react"
 import type { TruckData } from "@/lib/mock-data"
 import { cn } from "@/lib/utils"
 
@@ -45,11 +45,11 @@ export function AssignDriverModal({ open, onOpenChange, trucks, routeId, onAssig
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Truck className="h-5 w-5 text-primary" />
-            Assign Route to Driver
+            <Send className="h-5 w-5 text-primary" />
+            Send Route to Driver
           </DialogTitle>
           <DialogDescription>
-            Select a driver for Route {routeId}. AI recommends based on proximity, capacity, and shift time.
+            Confirm and send the optimized route to the driver's device. The driver will receive a notification with the updated route plan.
           </DialogDescription>
         </DialogHeader>
 
@@ -160,8 +160,8 @@ export function AssignDriverModal({ open, onOpenChange, trucks, routeId, onAssig
               </>
             ) : (
               <>
-                <Check className="mr-2 h-4 w-4" />
-                Assign Driver
+                <Send className="mr-2 h-4 w-4" />
+                Send to Driver
               </>
             )}
           </Button>

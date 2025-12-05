@@ -7,17 +7,33 @@ import { TruckSelector } from "@/components/routes/truck-selector"
 import { RouteMap } from "@/components/routes/route-map"
 import { AIRecommendations } from "@/components/routes/ai-recommendations"
 import { OptimizationModal } from "@/components/modals/optimization-modal"
-import { AssignDriverModal } from "@/components/modals/assign-driver-modal"
 import { StopDetailModal } from "@/components/modals/stop-detail-modal"
 import { TrafficAdvisoryModal } from "@/components/modals/traffic-advisory-modal"
-import { trucksData, stopsData, simulateOptimization, type OptimizationResult, type StopData } from "@/lib/mock-data"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Send, Clock } from "lucide-react"
+import { trucksData, stopsData, truckRoutes, simulateOptimization, type OptimizationResult, type StopData } from "@/lib/mock-data"
 import { useToast } from "@/hooks/use-toast"
+import { cn } from "@/lib/utils"
 
 export default function RoutePlannerPage() {
   const { toast } = useToast()
   const [selectedTruck, setSelectedTruck] = useState<string | null>("201")
-  const [stops, setStops] = useState(stopsData)
+  const [stops, setStops] = useState(trucksData.find(t => t.id === "201") ? truckRoutes["201"] : stopsData)
   const [selectedStop, setSelectedStop] = useState<StopData | null>(null)
+  // Store truck position to keep it fixed during optimization
+  const [truckPosition, setTruckPosition] = useState<{ x: number; y: number } | null>(null)
+
+  // Update stops when truck selection changes
+  const handleTruckSelect = useCallback((truckId: string) => {
+    setSelectedTruck(truckId)
+    // Load the specific route for this truck
+    const truckStops = truckRoutes[truckId] || stopsData
+    setStops(truckStops)
+    // IMPORTANT: Reset truck position so each truck calculates its own position
+    setTruckPosition(null)
+  }, [])
 
   // Modal states
   const [isOptimizing, setIsOptimizing] = useState(false)
@@ -49,14 +65,19 @@ export default function RoutePlannerPage() {
   const handleApplyOptimization = useCallback(() => {
     if (!optimizationResult?.improved) return
 
-    // Shuffle stops to simulate re-optimization
+    // Reorder stops to simulate optimization (keep geographic positions!)
     const optimized = [...stops].sort(() => Math.random() - 0.5)
-    const reoptimized = optimized.map((stop, i) => ({
-      ...stop,
-      x: 20 + i * 15,
-      y: 25 + (i % 2 === 0 ? 10 : 30),
-      eta: `${8 + Math.floor(i * 0.75)}:${String((i * 15) % 60).padStart(2, "0")} AM`,
-    }))
+
+    // Update only the sequence and ETAs, NOT the map positions
+    const reoptimized = optimized.map((stop, i) => {
+      const hour = 8 + Math.floor(i * 0.75)
+      const minute = (i * 15) % 60
+      return {
+        ...stop,
+        // Keep original x, y positions - buildings don't move!
+        eta: `${hour}:${String(minute).padStart(2, "0")} AM`,
+      }
+    })
 
     setStops(reoptimized)
     setMetrics({
@@ -69,23 +90,21 @@ export default function RoutePlannerPage() {
 
     toast({
       title: "Route Optimized",
-      description: `Efficiency improved by ${optimizationResult.savingsPercent}%. Saved ${optimizationResult.originalDistance - optimizationResult.newDistance} miles.`,
+      description: `Efficiency improved by ${optimizationResult.savingsPercent}%.Saved ${optimizationResult.originalDistance - optimizationResult.newDistance} miles.`,
     })
   }, [optimizationResult, stops, toast])
 
-  const handleAssignDriver = useCallback(
-    (truckId: string) => {
-      const truck = trucksData.find((t) => t.id === truckId)
-      setSelectedTruck(truckId)
-      setShowAssignModal(false)
+  const handleAssignDriver = useCallback(() => {
+    if (!selectedTruck) return
 
-      toast({
-        title: "Route Assigned",
-        description: `Route successfully assigned to ${truck?.driver}. Manifest has been updated.`,
-      })
-    },
-    [toast],
-  )
+    const truck = trucksData.find(t => t.id === selectedTruck)
+    setShowAssignModal(false)
+
+    toast({
+      title: "Route Sent Successfully",
+      description: `Route sent to ${truck?.driver || 'driver'} (Truck ${selectedTruck}). Driver will receive notification shortly.`,
+    })
+  }, [selectedTruck, toast])
 
   const handleStopSelect = useCallback((stopId: string) => {
     const stop = stopsData.find((s) => s.id === stopId) || null
@@ -116,7 +135,7 @@ export default function RoutePlannerPage() {
           {/* Main Content */}
           <div className="grid h-[calc(100vh-180px)] gap-6 lg:grid-cols-[280px_1fr_320px]">
             {/* Left Panel - Truck Selection */}
-            <TruckSelector trucks={trucksData} selectedTruck={selectedTruck} onSelect={setSelectedTruck} />
+            <TruckSelector trucks={trucksData} selectedTruck={selectedTruck} onSelect={handleTruckSelect} />
 
             {/* Center - Map */}
             <RouteMap
@@ -124,6 +143,8 @@ export default function RoutePlannerPage() {
               stops={stops}
               onStopSelect={handleStopSelect}
               onTrafficWarningClick={() => setShowTrafficModal(true)}
+              fixedTruckPosition={truckPosition}
+              onTruckPositionCalculated={setTruckPosition}
             />
 
             {/* Right Panel - AI Recommendations */}
@@ -151,13 +172,95 @@ export default function RoutePlannerPage() {
         }}
       />
 
-      <AssignDriverModal
-        open={showAssignModal}
-        onOpenChange={setShowAssignModal}
-        trucks={trucksData}
-        routeId={selectedTruck || "201"}
-        onAssign={handleAssignDriver}
-      />
+      {/* Send to Driver Modal */}
+      <Dialog open={showAssignModal} onOpenChange={setShowAssignModal}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Send className="h-5 w-5 text-primary" />
+              Send Route to Driver
+            </DialogTitle>
+            <DialogDescription>
+              Confirm sending the optimized route to the driver's mobile device.
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedTruck && (() => {
+            const truck = trucksData.find(t => t.id === selectedTruck)
+            if (!truck) return null
+
+            return (
+              <div className="space-y-4">
+                {/* Current Driver Info */}
+                <div className="rounded-lg border border-border bg-secondary/30 p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
+                      {truck.id}
+                    </div>
+                    <div>
+                      <p className="font-semibold">{truck.driver}</p>
+                      <p className="text-sm text-muted-foreground">Truck {truck.id}</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center gap-4 text-sm">
+                    <div className="flex items-center gap-1">
+                      <Clock className="h-4 w-4 text-muted-foreground" />
+                      <span>{truck.shiftHoursRemaining} remaining</span>
+                    </div>
+                    <Badge variant="outline" className={cn(
+                      truck.status === "Active" && "bg-accent/10 text-accent"
+                    )}>
+                      {truck.status}
+                    </Badge>
+                  </div>
+                </div>
+
+                {/* Route Summary */}
+                <div className="rounded-lg border border-dashed border-border bg-muted/50 p-3">
+                  <p className="text-sm font-medium mb-2">Route Summary</p>
+                  <div className="space-y-1 text-sm text-muted-foreground">
+                    <div className="flex justify-between">
+                      <span>Total Stops:</span>
+                      <span className="font-medium text-foreground">{stops.length}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Distance:</span>
+                      <span className="font-medium text-foreground">{metrics.distance} miles</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Est. Duration:</span>
+                      <span className="font-medium text-foreground">{metrics.duration}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Fuel Cost:</span>
+                      <span className="font-medium text-foreground">${metrics.fuelCost}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Info message */}
+                <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <Send className="h-4 w-4 mt-0.5 shrink-0" />
+                  <p>The driver will receive a push notification with the updated route plan on their mobile device.</p>
+                </div>
+              </div>
+            )
+          })()}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAssignModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              className="bg-accent text-accent-foreground hover:bg-accent/90"
+              onClick={handleAssignDriver}
+            >
+              <Send className="mr-2 h-4 w-4" />
+              Send to Driver
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <StopDetailModal
         open={showStopModal}

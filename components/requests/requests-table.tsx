@@ -253,7 +253,7 @@ export function RequestsTable() {
                 {paginatedData.map((request) => (
                   <TableRow
                     key={request.id}
-                    className="cursor-pointer hover:bg-muted/30"
+                    className="cursor-pointer hover:bg-accent/5"
                     onClick={() => setSelectedRequest(request)}
                   >
                     <TableCell className="font-mono text-xs">{request.id}</TableCell>

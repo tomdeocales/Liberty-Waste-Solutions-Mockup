@@ -67,7 +67,7 @@ export function KpiCard({
   return (
     <Card
       className={cn(
-        "border-0 shadow-sm card-hover cursor-default transition-all duration-300",
+        "border-0 shadow-sm transition-all duration-300",
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2",
       )}
     >
@@ -89,7 +89,7 @@ export function KpiCard({
               </p>
             )}
           </div>
-          <div className={cn("rounded-lg p-2.5 transition-transform hover:scale-110", iconBgColor)}>
+          <div className={cn("rounded-lg p-2.5 transition-colors", iconBgColor)}>
             <Icon className="h-5 w-5 text-accent" />
           </div>
         </div>
