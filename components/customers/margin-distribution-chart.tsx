@@ -3,11 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
-interface MarginDistributionChartProps {
-  data?: { range: string; count: number }[]
-}
-
-const defaultData = [
+const data = [
   { range: "0-20%", count: 2 },
   { range: "20-30%", count: 6 },
   { range: "30-40%", count: 11 },
@@ -15,7 +11,7 @@ const defaultData = [
   { range: "50%+", count: 4 },
 ]
 
-export function MarginDistributionChart({ data = defaultData }: MarginDistributionChartProps) {
+export function MarginDistributionChart() {
   return (
     <Card className="border-0 shadow-sm">
       <CardHeader className="pb-2">

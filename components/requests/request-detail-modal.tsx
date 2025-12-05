@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import { DeleteConfirmationModal } from "@/components/modals/system-modals"
 import {
   MapPin,
   Package,
@@ -50,7 +49,6 @@ interface RequestDetailModalProps {
   open: boolean
   onClose: () => void
   onStatusChange?: (id: string, newStatus: string) => void
-  onDelete?: (id: string) => void
 }
 
 const priorityColors = {
@@ -60,13 +58,12 @@ const priorityColors = {
   Low: "bg-muted text-muted-foreground border-muted",
 }
 
-export function RequestDetailModal({ request, open, onClose, onStatusChange, onDelete }: RequestDetailModalProps) {
+export function RequestDetailModal({ request, open, onClose, onStatusChange }: RequestDetailModalProps) {
   const { toast } = useToast()
   const [showTruckSelection, setShowTruckSelection] = useState(false)
   const [selectedTruck, setSelectedTruck] = useState<string | null>(null)
   const [isAssigning, setIsAssigning] = useState(false)
   const [previewAttachment, setPreviewAttachment] = useState<string | null>(null)
-  const [showDeleteModal, setShowDeleteModal] = useState(false)
 
   if (!request) return null
 
@@ -139,12 +136,6 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange, onD
                       <MapPin className="h-3 w-3" />
                       {request.address}
                     </div>
-                    {request.requiredByTime && (
-                      <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                        <Clock className="h-3 w-3" />
-                        Service window: {request.requiredByTime}
-                      </div>
-                    )}
                     {request.gpsAccuracy && (
                       <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                         <Navigation className="h-3 w-3" />
@@ -277,22 +268,18 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange, onD
                 <h4 className="text-sm font-medium mb-2">Route Impact Preview</h4>
                 <div className="grid grid-cols-3 gap-2 text-center text-sm">
                   <div>
-                    <p className="font-bold text-accent">+3.1 mi</p>
+                    <p className="font-bold text-accent">+2.3 mi</p>
                     <p className="text-xs text-muted-foreground">Distance</p>
                   </div>
                   <div>
-                    <p className="font-bold text-accent">+9 min</p>
-                    <p className="text-xs text-muted-foreground">ETA</p>
+                    <p className="font-bold text-accent">+18 min</p>
+                    <p className="text-xs text-muted-foreground">Duration</p>
                   </div>
                   <div>
-                    <p className="font-bold text-accent">+$6.10</p>
+                    <p className="font-bold text-accent">+$4.50</p>
                     <p className="text-xs text-muted-foreground">Fuel Cost</p>
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  AI factored in detour around Elm St closure, driver shift hours remaining, and current load to keep
-                  within service window.
-                </p>
               </div>
 
               {/* Truck Selection */}
@@ -367,12 +354,7 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange, onD
                       </span>
                     </div>
                   </button>
-                  ))}
-              </div>
-
-              <div className="rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground">
-                Recommended: {selectedTruck || availableTrucks[0]?.id} (closest, 4h20m shift left, load 65%). Adds 9
-                minutes ETA and keeps fuel within threshold.
+                ))}
               </div>
             </div>
           )}
@@ -383,10 +365,6 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange, onD
         <DialogFooter className="gap-2">
           {!showTruckSelection ? (
             <>
-              <Button variant="ghost" className="text-destructive" onClick={() => setShowDeleteModal(true)}>
-                <X className="mr-2 h-4 w-4" />
-                Delete
-              </Button>
               <Button variant="outline" onClick={onClose}>
                 Close
               </Button>
@@ -450,22 +428,6 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange, onD
           </Dialog>
         )}
       </DialogContent>
-
-      <DeleteConfirmationModal
-        open={showDeleteModal}
-        onOpenChange={setShowDeleteModal}
-        title="Delete service request?"
-        description="This will remove the request from the queue."
-        onConfirm={() => {
-          onDelete?.(request.id)
-          toast({
-            title: "Request Deleted",
-            description: `${request.customer} removed from dispatch queue.`,
-          })
-          setShowDeleteModal(false)
-          onClose()
-        }}
-      />
     </Dialog>
   )
 }

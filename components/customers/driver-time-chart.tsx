@@ -3,20 +3,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts"
 
-type AllocationSlice = { name: string; value: number; color: string }
-
-interface DriverTimeChartProps {
-  data?: AllocationSlice[]
-}
-
-const defaultData: AllocationSlice[] = [
+const data = [
   { name: "Driving", value: 45, color: "oklch(0.65 0.2 145)" },
   { name: "Loading", value: 25, color: "oklch(0.7 0.15 200)" },
   { name: "Waiting", value: 15, color: "oklch(0.8 0.12 85)" },
   { name: "Admin", value: 15, color: "oklch(0.5 0.02 245)" },
 ]
 
-export function DriverTimeChart({ data = defaultData }: DriverTimeChartProps) {
+export function DriverTimeChart() {
   return (
     <Card className="border-0 shadow-sm">
       <CardHeader className="pb-2">

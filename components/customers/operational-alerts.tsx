@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -153,11 +153,7 @@ const iconStyles = {
   low: "text-gray-400",
 }
 
-interface OperationalAlertsProps {
-  selectedCustomer?: string
-}
-
-export function OperationalAlerts({ selectedCustomer }: OperationalAlertsProps) {
+export function OperationalAlerts() {
   const { toast } = useToast()
   const [alerts, setAlerts] = useState(initialAlerts)
   const [expandedAlertId, setExpandedAlertId] = useState<number | null>(null)
@@ -165,35 +161,8 @@ export function OperationalAlerts({ selectedCustomer }: OperationalAlertsProps) 
   const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null)
   const [resolutionNote, setResolutionNote] = useState("")
 
-  const activeAlerts = alerts.filter(
-    (a) => !a.isResolved && (!selectedCustomer || !a.customer || a.customer === selectedCustomer),
-  )
+  const activeAlerts = alerts.filter((a) => !a.isResolved)
   const activeCount = activeAlerts.length
-
-  useEffect(() => {
-    if (!selectedCustomer) return
-    setExpandedAlertId(null)
-    setAlerts((prev) => {
-      const existing = prev.find((a) => a.id === 999)
-      const updated: Alert = {
-        id: 999,
-        type: "customer-trend",
-        title: `${selectedCustomer} trend check`,
-        description: "AI recalculated service frequency and margin risk for this customer.",
-        priority: "medium",
-        icon: Lightbulb,
-        customer: selectedCustomer,
-        timeDetected: "Just now",
-        impactSummary: "Potential 6% margin erosion if overflow continues for next 2 weeks.",
-        recommendedActions: ["Review frequency", "Propose size upgrade", "Add overflow surcharge"],
-        isResolved: false,
-      }
-      if (existing) {
-        return prev.map((a) => (a.id === 999 ? updated : a))
-      }
-      return [updated, ...prev]
-    })
-  }, [selectedCustomer])
 
   const handleExpandAlert = (alertId: number) => {
     setExpandedAlertId(expandedAlertId === alertId ? null : alertId)

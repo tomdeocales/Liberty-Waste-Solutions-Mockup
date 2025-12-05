@@ -3,10 +3,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-interface ServiceFrequencyChartProps {
-  data?: { day: string; weeks: number[] }[]
-}
-
 const heatmapData = [
   { day: "Mon", weeks: [4, 3, 5, 2] },
   { day: "Tue", weeks: [2, 4, 3, 4] },
@@ -23,7 +19,7 @@ const getIntensityColor = (value: number) => {
   return "bg-accent"
 }
 
-export function ServiceFrequencyChart({ data = heatmapData }: ServiceFrequencyChartProps) {
+export function ServiceFrequencyChart() {
   return (
     <Card className="border-0 shadow-sm">
       <CardHeader className="pb-2">
@@ -40,7 +36,7 @@ export function ServiceFrequencyChart({ data = heatmapData }: ServiceFrequencyCh
             ))}
           </div>
 
-          {data.map((row) => (
+          {heatmapData.map((row) => (
             <div key={row.day} className="grid grid-cols-[60px_repeat(4,1fr)] gap-2">
               <span className="text-sm text-muted-foreground">{row.day}</span>
               {row.weeks.map((value, i) => (

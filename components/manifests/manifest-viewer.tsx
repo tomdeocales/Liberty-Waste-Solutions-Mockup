@@ -7,7 +7,6 @@ import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { SendToDriverModal } from "@/components/modals/system-modals"
 import {
   CheckCircle2,
   Clock,
@@ -25,7 +24,6 @@ import {
   Timer,
   Fuel,
   Star,
-  User,
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
@@ -222,8 +220,6 @@ export function ManifestViewer() {
   const [skipReason, setSkipReason] = useState("")
   const [stops, setStops] = useState(manifestData)
   const [isSending, setIsSending] = useState(false)
-  const [sendModalOpen, setSendModalOpen] = useState(false)
-  const [recentlyCompletedId, setRecentlyCompletedId] = useState<string | null>(null)
 
   const currentStops = stops[selectedTruck] || []
   const truckInfo = trucksInfo.find((t) => t.id === selectedTruck)
@@ -236,14 +232,9 @@ export function ManifestViewer() {
   }
 
   const handleSendToDriver = () => {
-    setSendModalOpen(true)
-  }
-
-  const confirmSendToDriver = () => {
     setIsSending(true)
     setTimeout(() => {
       setIsSending(false)
-      setSendModalOpen(false)
       toast({
         title: "Manifest Sent",
         description: `${truckInfo?.driver} received the updated manifest on their mobile device.`,
@@ -262,14 +253,12 @@ export function ManifestViewer() {
           stop.id === stopId ? { ...stop, status: "completed" as const, completedAt: timeString } : stop,
         ),
       }))
-      setRecentlyCompletedId(stopId)
 
       const stop = currentStops.find((s) => s.id === stopId)
       toast({
         title: "Stop Completed",
         description: `${stop?.customer} marked as complete at ${timeString}.`,
       })
-      setTimeout(() => setRecentlyCompletedId(null), 1500)
     },
     [selectedTruck, currentStops, toast],
   )
@@ -411,9 +400,7 @@ export function ManifestViewer() {
             </div>
           ) : (
             <div className="space-y-3">
-              {currentStops
-                .filter((stop) => stop.status !== "completed")
-                .map((stop, index) => (
+              {currentStops.map((stop, index) => (
                 <div
                   key={stop.id}
                   className={cn(
@@ -472,15 +459,10 @@ export function ManifestViewer() {
                         {stop.contactPerson && (
                           <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1">
-                              <User className="h-3 w-3" />
+                              <Phone className="h-3 w-3" />
                               {stop.contactPerson}
                             </span>
-                            {stop.phone && (
-                              <span className="flex items-center gap-1">
-                                <Phone className="h-3 w-3" />
-                                {stop.phone}
-                              </span>
-                            )}
+                            {stop.phone && <span>{stop.phone}</span>}
                           </div>
                         )}
                       </div>
@@ -549,43 +531,7 @@ export function ManifestViewer() {
                     )}
                   </div>
                 </div>
-                ))}
-              {currentStops.filter((s) => s.status === "completed").length > 0 && (
-                <div className="space-y-2 pt-2">
-                  <div className="text-xs font-medium text-muted-foreground">
-                    Completed ({currentStops.filter((s) => s.status === "completed").length})
-                  </div>
-                  {currentStops
-                    .filter((stop) => stop.status === "completed")
-                    .map((stop) => (
-                      <div
-                        key={stop.id}
-                        className={cn(
-                          "rounded-lg border border-accent/30 bg-accent/5 p-3 text-sm transition-all",
-                          recentlyCompletedId === stop.id && "animate-in slide-in-from-right-2 ring-1 ring-accent/40",
-                        )}
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-accent" />
-                            <span className="font-medium">{stop.customer}</span>
-                          </div>
-                          <span className="text-xs text-muted-foreground">Completed {stop.completedAt}</span>
-                        </div>
-                        <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <MapPin className="h-3 w-3" />
-                            {stop.address}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Timer className="h-3 w-3" />
-                            {stop.unloadTime}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              )}
+              ))}
             </div>
           )}
         </CardContent>
@@ -735,14 +681,6 @@ export function ManifestViewer() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      <SendToDriverModal
-        open={sendModalOpen}
-        onOpenChange={setSendModalOpen}
-        driverName={truckInfo?.driver}
-        eta={currentStops.find((s) => s.status === "pending" || s.status === "in-progress")?.eta}
-        onSend={confirmSendToDriver}
-      />
     </>
   )
 }
