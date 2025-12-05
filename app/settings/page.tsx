@@ -11,7 +11,32 @@ import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Bell, Lock, User, Globe, Shield } from "lucide-react"
 
+import { useState, useEffect } from "react"
+import { useSearchParams, useRouter, usePathname } from "next/navigation"
+
+// ... existing imports
+
 export default function SettingsPage() {
+    const searchParams = useSearchParams()
+    const router = useRouter()
+    const pathname = usePathname()
+
+    const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "profile")
+
+    useEffect(() => {
+        const tabFromUrl = searchParams.get("tab")
+        if (tabFromUrl && tabFromUrl !== activeTab) {
+            setActiveTab(tabFromUrl)
+        }
+    }, [searchParams, activeTab])
+
+    const handleTabChange = (value: string) => {
+        setActiveTab(value)
+        const params = new URLSearchParams(searchParams)
+        params.set("tab", value)
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+    }
+
     return (
         <div className="min-h-screen bg-background">
             <SidebarNav />
@@ -23,7 +48,8 @@ export default function SettingsPage() {
                         <p className="text-muted-foreground">Manage your account settings and system preferences.</p>
                     </div>
 
-                    <Tabs defaultValue="profile" className="space-y-6">
+                    <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
+                        {/* ... rest of the component ... */}
                         <TabsList>
                             <TabsTrigger value="profile" className="flex items-center gap-2">
                                 <User className="h-4 w-4" />

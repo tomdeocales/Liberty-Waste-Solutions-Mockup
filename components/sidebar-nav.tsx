@@ -97,9 +97,19 @@ export function SidebarNav() {
         <div className="border-t border-sidebar-border p-2">
           <Link
             href="/settings"
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-foreground group"
+            className={cn(
+              "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
+              pathname.startsWith("/settings")
+                ? "bg-sidebar-accent text-sidebar-primary"
+                : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+            )}
           >
-            <Settings className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:rotate-90" />
+            <Settings
+              className={cn(
+                "h-5 w-5 shrink-0 transition-transform duration-300 group-hover:rotate-90",
+                pathname.startsWith("/settings") && "scale-110",
+              )}
+            />
             <span
               className={cn(
                 "overflow-hidden transition-all duration-300 whitespace-nowrap",
@@ -108,6 +118,15 @@ export function SidebarNav() {
             >
               Settings
             </span>
+            {/* Active indicator */}
+            {pathname.startsWith("/settings") && (
+              <span
+                className={cn(
+                  "absolute left-0 h-8 w-1 rounded-r-full bg-sidebar-primary transition-all",
+                  collapsed ? "opacity-100" : "opacity-0",
+                )}
+              />
+            )}
           </Link>
           <Button
             variant="ghost"
