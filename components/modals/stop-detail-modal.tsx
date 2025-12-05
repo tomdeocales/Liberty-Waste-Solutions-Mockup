@@ -33,6 +33,8 @@ interface StopDetailModalProps {
   stop: StopData | null
   onEditInstructions: () => void
   onNavigate: () => void
+  onViewContainer?: () => void
+  onMaintenanceWarning?: () => void
 }
 
 const priorityStyles = {
@@ -49,7 +51,15 @@ const statusStyles = {
   skipped: "bg-destructive/10 text-destructive",
 }
 
-export function StopDetailModal({ open, onOpenChange, stop, onEditInstructions, onNavigate }: StopDetailModalProps) {
+export function StopDetailModal({
+  open,
+  onOpenChange,
+  stop,
+  onEditInstructions,
+  onNavigate,
+  onViewContainer,
+  onMaintenanceWarning,
+}: StopDetailModalProps) {
   if (!stop) return null
 
   return (
@@ -189,6 +199,14 @@ export function StopDetailModal({ open, onOpenChange, stop, onEditInstructions, 
           <Button variant="outline" onClick={onEditInstructions}>
             <Edit className="mr-2 h-4 w-4" />
             Edit Instructions
+          </Button>
+          <Button variant="ghost" onClick={onViewContainer}>
+            <Package className="mr-2 h-4 w-4" />
+            Container Details
+          </Button>
+          <Button variant="ghost" onClick={onMaintenanceWarning}>
+            <AlertTriangle className="mr-2 h-4 w-4" />
+            Maintenance
           </Button>
           <Button className="bg-accent text-accent-foreground hover:bg-accent/90" onClick={() => onOpenChange(false)}>
             Close

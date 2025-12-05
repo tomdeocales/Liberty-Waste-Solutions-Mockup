@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -20,6 +20,11 @@ interface ServiceRequest {
   address: string
   notes: string
   attachments: string[]
+  requiredByTime?: string
+  gpsAccuracy?: string
+  priorityReason?: string
+  contactPerson?: string
+  contactPhone?: string
 }
 
 const requestsData: ServiceRequest[] = [
@@ -34,6 +39,11 @@ const requestsData: ServiceRequest[] = [
     notes:
       "Construction debris pickup — need large capacity container, access through back gate only. Contact site manager at ext 204.",
     attachments: ["site-photo.jpg", "access-map.pdf"],
+    requiredByTime: "11:30 AM",
+    gpsAccuracy: "6m",
+    priorityReason: "Construction debris overflow",
+    contactPerson: "Tom Wilson",
+    contactPhone: "(555) 123-4567",
   },
   {
     id: "REQ-002",
@@ -45,6 +55,11 @@ const requestsData: ServiceRequest[] = [
     requestedAt: "Today, 8:12 AM",
     notes: "Overflow issue reported by building manager. Urgent pickup needed before 2pm.",
     attachments: ["overflow-photo.jpg"],
+    requiredByTime: "2:00 PM",
+    gpsAccuracy: "4m",
+    priorityReason: "Overflow blocking loading bay",
+    contactPerson: "Lisa Chen",
+    contactPhone: "(555) 234-5678",
   },
   {
     id: "REQ-003",
@@ -56,6 +71,10 @@ const requestsData: ServiceRequest[] = [
     requestedAt: "Today, 8:30 AM",
     notes: "Scheduled weekly pickup — loading dock 3. Standard procedure.",
     attachments: [],
+    requiredByTime: "5:00 PM",
+    gpsAccuracy: "5m",
+    contactPerson: "Bob Martinez",
+    contactPhone: "(555) 345-6789",
   },
   {
     id: "REQ-004",
@@ -67,6 +86,11 @@ const requestsData: ServiceRequest[] = [
     requestedAt: "Today, 9:00 AM",
     notes: "Heavy load expected from landscaping project. May need additional equipment.",
     attachments: ["project-details.pdf"],
+    requiredByTime: "4:30 PM",
+    gpsAccuracy: "7m",
+    priorityReason: "Heavy load and steep entry",
+    contactPerson: "Dave Green",
+    contactPhone: "(555) 456-7890",
   },
   {
     id: "REQ-005",
@@ -78,6 +102,11 @@ const requestsData: ServiceRequest[] = [
     requestedAt: "Today, 9:15 AM",
     notes: "On-demand: container swap required. Current container full from weekend event.",
     attachments: ["container-photo.jpg", "swap-request.pdf"],
+    requiredByTime: "12:30 PM",
+    gpsAccuracy: "6m",
+    priorityReason: "Event overage impacting loading dock",
+    contactPerson: "Susan Park",
+    contactPhone: "(555) 567-8901",
   },
   {
     id: "REQ-006",
@@ -89,6 +118,11 @@ const requestsData: ServiceRequest[] = [
     requestedAt: "Today, 9:30 AM",
     notes: "Medical waste pickup — follow standard protocol. Contact facilities at arrival.",
     attachments: ["protocol-doc.pdf"],
+    requiredByTime: "1:00 PM",
+    gpsAccuracy: "3m",
+    priorityReason: "Medical waste threshold approaching",
+    contactPerson: "Facilities Desk",
+    contactPhone: "(555) 678-9012",
   },
   {
     id: "REQ-007",
@@ -100,6 +134,8 @@ const requestsData: ServiceRequest[] = [
     requestedAt: "Today, 10:00 AM",
     notes: "Multiple containers in bay 2. Regular weekly service.",
     attachments: [],
+    requiredByTime: "4:00 PM",
+    gpsAccuracy: "6m",
   },
   {
     id: "REQ-008",
@@ -111,6 +147,11 @@ const requestsData: ServiceRequest[] = [
     requestedAt: "Today, 10:15 AM",
     notes: "Basement access required — coordinate with security. Use service elevator.",
     attachments: ["building-map.pdf"],
+    requiredByTime: "3:30 PM",
+    gpsAccuracy: "4m",
+    priorityReason: "Security checkpoint delays expected",
+    contactPerson: "Security Desk",
+    contactPhone: "(555) 789-0123",
   },
 ]
 
@@ -133,10 +174,17 @@ export function RequestsTable() {
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc")
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedRequest, setSelectedRequest] = useState<ServiceRequest | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [rows, setRows] = useState(requestsData)
   const itemsPerPage = 5
 
+  useEffect(() => {
+    const t = setTimeout(() => setIsLoading(false), 500)
+    return () => clearTimeout(t)
+  }, [])
+
   // Filter and sort
-  let filteredData = requestsData.filter((req) => {
+  let filteredData = rows.filter((req) => {
     const matchesSearch =
       req.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
       req.address.toLowerCase().includes(searchQuery.toLowerCase())
@@ -177,11 +225,11 @@ export function RequestsTable() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle className="text-lg font-semibold">Service Requests</CardTitle>
-              <p className="text-sm text-muted-foreground">
-                {filteredData.length} requests • {requestsData.filter((r) => r.status === "Pending").length} pending
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
+            <p className="text-sm text-muted-foreground">
+              {filteredData.length} requests • {rows.filter((r) => r.status === "Pending").length} pending
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -209,7 +257,7 @@ export function RequestsTable() {
           <div className="rounded-lg border">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/50">
+                <TableRow className="bg-muted/50 sticky top-0 z-10">
                   <TableHead className="w-[100px]">ID</TableHead>
                   <TableHead>
                     <Button
@@ -250,45 +298,53 @@ export function RequestsTable() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {paginatedData.map((request) => (
-                  <TableRow
-                    key={request.id}
-                    className="cursor-pointer hover:bg-muted/30"
-                    onClick={() => setSelectedRequest(request)}
-                  >
-                    <TableCell className="font-mono text-xs">{request.id}</TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{request.customer}</p>
-                        <p className="text-xs text-muted-foreground">{request.address}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>{request.containerSize}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={priorityColors[request.priority]}>
-                        {request.priority}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={statusColors[request.status]}>
-                        {request.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{request.requestedAt}</TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setSelectedRequest(request)
-                        }}
+                {isLoading
+                  ? Array.from({ length: itemsPerPage }).map((_, i) => (
+                      <TableRow key={i}>
+                        <TableCell colSpan={7}>
+                          <div className="h-4 w-full animate-pulse rounded bg-muted" />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  : paginatedData.map((request) => (
+                      <TableRow
+                        key={request.id}
+                        className="cursor-pointer hover:bg-muted/30"
+                        onClick={() => setSelectedRequest(request)}
                       >
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                        <TableCell className="font-mono text-xs">{request.id}</TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{request.customer}</p>
+                            <p className="text-xs text-muted-foreground">{request.address}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>{request.containerSize}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={priorityColors[request.priority]}>
+                            {request.priority}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={statusColors[request.status]}>
+                            {request.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{request.requestedAt}</TableCell>
+                        <TableCell>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setSelectedRequest(request)
+                            }}
+                          >
+                            View
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
               </TableBody>
             </Table>
           </div>
@@ -332,7 +388,15 @@ export function RequestsTable() {
         </CardContent>
       </Card>
 
-      <RequestDetailModal request={selectedRequest} open={!!selectedRequest} onClose={() => setSelectedRequest(null)} />
+      <RequestDetailModal
+        request={selectedRequest}
+        open={!!selectedRequest}
+        onClose={() => setSelectedRequest(null)}
+        onStatusChange={(id, status) =>
+          setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)))
+        }
+        onDelete={(id) => setRows((prev) => prev.filter((r) => r.id !== id))}
+      />
     </>
   )
 }

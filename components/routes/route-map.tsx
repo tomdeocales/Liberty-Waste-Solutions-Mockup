@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import type React from "react"
+import { useEffect, useRef, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,10 @@ interface RouteMapProps {
   stops: StopData[]
   onStopSelect: (stopId: string) => void
   onTrafficWarningClick?: () => void
+  onStopMove?: (stopId: string, x: number, y: number) => void
+  onStopDragEnd?: (stopId: string) => void
+  highlightStopId?: string | null
+  etaPreview?: string | null
 }
 
 const statusColors = {
@@ -22,14 +27,62 @@ const statusColors = {
   skipped: "bg-destructive text-destructive-foreground",
 }
 
-export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningClick }: RouteMapProps) {
+export function RouteMap({
+  selectedTruck,
+  stops,
+  onStopSelect,
+  onTrafficWarningClick,
+  onStopMove,
+  onStopDragEnd,
+  highlightStopId,
+  etaPreview,
+}: RouteMapProps) {
   const [hoveredStop, setHoveredStop] = useState<string | null>(null)
   const [zoom, setZoom] = useState(1)
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const mapRef = useRef<HTMLDivElement | null>(null)
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!draggingId || !mapRef.current) return
+    const rect = mapRef.current.getBoundingClientRect()
+    const xPercent = ((e.clientX - rect.left) / rect.width) * 100
+    const yPercent = ((e.clientY - rect.top) / rect.height) * 100
+    const snap = (val: number) => Math.min(95, Math.max(5, Math.round(val / 5) * 5))
+    const snappedX = snap(xPercent)
+    const snappedY = snap(yPercent)
+    onStopMove?.(draggingId, snappedX, snappedY)
+  }
+
+  const stopDragging = () => {
+    if (draggingId) {
+      onStopDragEnd?.(draggingId)
+    }
+    setDraggingId(null)
+    window.removeEventListener("mousemove", handleMouseMove)
+    window.removeEventListener("mouseup", stopDragging)
+  }
+
+  const startDrag = (stopId: string, e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    e.preventDefault()
+    setDraggingId(stopId)
+    window.addEventListener("mousemove", handleMouseMove)
+    window.addEventListener("mouseup", stopDragging)
+  }
+
+  useEffect(() => {
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove)
+      window.removeEventListener("mouseup", stopDragging)
+    }
+  }, [])
 
   return (
     <Card className="h-full border-0 shadow-sm">
       <CardContent className="h-full p-4">
-        <div className="relative h-full min-h-[500px] overflow-hidden rounded-lg bg-secondary">
+        <div
+          className="relative h-full min-h-[500px] overflow-hidden rounded-lg bg-secondary"
+          ref={mapRef}
+        >
           {/* Zoom controls */}
           <div className="absolute top-4 left-4 z-20 flex flex-col gap-1">
             <Button
@@ -109,11 +162,15 @@ export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningC
             {stops.map((stop, index) => (
               <div
                 key={stop.id}
-                className="absolute cursor-pointer transition-all duration-200 hover:scale-110 hover:z-10"
+                className={cn(
+                  "absolute cursor-pointer transition-all duration-200 hover:scale-110 hover:z-10",
+                  highlightStopId === stop.id && "ring-4 ring-accent/50 rounded-full animate-pulse",
+                )}
                 style={{ left: `${stop.x}%`, top: `${stop.y}%`, transform: "translate(-50%, -50%)" }}
                 onClick={() => onStopSelect(stop.id)}
                 onMouseEnter={() => setHoveredStop(stop.id)}
                 onMouseLeave={() => setHoveredStop(null)}
+                onMouseDown={(e) => startDrag(stop.id, e)}
               >
                 <div
                   className={cn(
@@ -125,11 +182,11 @@ export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningC
                 </div>
 
                 {/* Tooltip */}
-                {hoveredStop === stop.id && (
-                  <div className="absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-card p-3 shadow-xl border animate-in fade-in zoom-in-95 duration-200">
-                    <p className="font-semibold text-foreground">{stop.name}</p>
-                    <p className="text-xs text-muted-foreground">{stop.address}</p>
-                    <div className="mt-2 flex items-center gap-2">
+                    {hoveredStop === stop.id && (
+                      <div className="absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-card p-3 shadow-xl border animate-in fade-in zoom-in-95 duration-200">
+                        <p className="font-semibold text-foreground">{stop.name}</p>
+                        <p className="text-xs text-muted-foreground">{stop.address}</p>
+                        <div className="mt-2 flex items-center gap-2">
                       <Badge variant="outline" className="text-xs">
                         {stop.containerSize}
                       </Badge>
@@ -148,11 +205,17 @@ export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningC
                       </p>
                     )}
                     <p className="mt-2 text-xs text-primary font-medium">Click for details</p>
-                  </div>
-                )}
+                      </div>
+                    )}
               </div>
             ))}
           </div>
+
+          {draggingId && etaPreview && (
+            <div className="absolute left-1/2 top-3 z-30 -translate-x-1/2 rounded-full bg-card px-3 py-1 text-xs font-medium shadow-sm border animate-in fade-in">
+              {etaPreview}
+            </div>
+          )}
 
           {/* Legend */}
           <div className="absolute bottom-4 left-4 rounded-lg bg-card/95 p-3 shadow-sm z-10">
