@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -48,6 +48,38 @@ export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningC
       setMapCenter({ x: 0, y: 0 })
     }
   }, [selectedTruck, stops])
+
+  const dynamicTruckPosition = useMemo(() => {
+    if (!selectedTruck || stops.length === 0 || fixedTruckPosition) return null
+    const inProgressIdx = stops.findIndex((s) => s.status === "in-progress")
+    const pendingIdx = stops.findIndex((s) => s.status === "pending")
+    const currentStopIndex = inProgressIdx !== -1 ? inProgressIdx : pendingIdx
+    if (currentStopIndex === -1) return null
+    const currentStop = stops[currentStopIndex]
+    const prevStop = currentStopIndex > 0 ? stops[currentStopIndex - 1] : null
+    const startX = prevStop ? prevStop.x : 10
+    const startY = prevStop ? prevStop.y : 50
+    const truckX = startX + (currentStop.x - startX) * 0.4
+    const truckY = startY + (currentStop.y - startY) * 0.4
+    return { x: truckX, y: truckY, currentStop }
+  }, [fixedTruckPosition, selectedTruck, stops])
+
+  const activeTruckPosition = useMemo(() => {
+    if (fixedTruckPosition) {
+      const inProgressIdx = stops.findIndex((s) => s.status === "in-progress")
+      const pendingIdx = stops.findIndex((s) => s.status === "pending")
+      const currentStopIndex = inProgressIdx !== -1 ? inProgressIdx : pendingIdx
+      const currentStop = currentStopIndex !== -1 ? stops[currentStopIndex] : stops[0]
+      return currentStop ? { x: fixedTruckPosition.x, y: fixedTruckPosition.y, currentStop } : null
+    }
+    return dynamicTruckPosition
+  }, [dynamicTruckPosition, fixedTruckPosition, stops])
+
+  useEffect(() => {
+    if (!fixedTruckPosition && activeTruckPosition && onTruckPositionCalculated) {
+      onTruckPositionCalculated({ x: activeTruckPosition.x, y: activeTruckPosition.y })
+    }
+  }, [activeTruckPosition, fixedTruckPosition, onTruckPositionCalculated])
 
   // Handle zoom in
   const handleZoomIn = () => {
@@ -108,7 +140,7 @@ export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningC
           {/* Map content with zoom and pan */}
           <div
             className={cn(
-              "absolute inset-0 pointer-events-none",
+              "absolute inset-0",
               isAnimating ? "transition-all duration-700 ease-out" : "transition-transform duration-200"
             )}
             style={{
@@ -292,103 +324,58 @@ export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningC
             </div>
 
             {/* Active Truck Icon - shows current position on route */}
-            {selectedTruck && stops.length > 0 && (() => {
-              // Use fixed position if provided (during optimization)
-              if (fixedTruckPosition) {
-                return (
-                  <div
-                    className="absolute transition-all duration-700 ease-out z-20"
-                    style={{
-                      left: `${fixedTruckPosition.x}%`,
-                      top: `${fixedTruckPosition.y}%`,
-                      transform: "translate(-50%, -50%)"
-                    }}
-                  >
-                    <div className="relative">
-                      {/* Truck icon with strong visual presence */}
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent shadow-xl ring-4 ring-accent/40 animate-pulse">
-                        <Truck className="h-6 w-6 text-accent-foreground" />
-                      </div>
-                      {/* Pulsing ring effect */}
-                      <div className="absolute inset-0 -z-10 animate-ping">
-                        <div className="h-12 w-12 rounded-full bg-accent opacity-30" />
-                      </div>
-                      {/* Label */}
-                      <div className="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-accent px-2 py-1 text-xs font-bold text-accent-foreground shadow-lg">
-                        Truck {selectedTruck}
-                      </div>
-                    </div>
+            {selectedTruck && stops.length > 0 && activeTruckPosition && (
+              <div
+                className="absolute transition-all duration-700 ease-out z-10"
+                style={{
+                  left: `${activeTruckPosition.x}%`,
+                  top: `${activeTruckPosition.y}%`,
+                  transform: "translate(-50%, -50%)"
+                }}
+              >
+                <div className="relative">
+                  {/* Truck icon with strong visual presence */}
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent shadow-xl ring-4 ring-accent/40 animate-pulse">
+                    <Truck className="h-6 w-6 text-accent-foreground" />
                   </div>
-                )
-              }
-
-              // Calculate position dynamically
-              const currentStopIndex = stops.findIndex(s => s.status === "in-progress") !== -1
-                ? stops.findIndex(s => s.status === "in-progress")
-                : stops.findIndex(s => s.status === "pending")
-
-              if (currentStopIndex === -1) return null
-
-              const currentStop = stops[currentStopIndex]
-              const prevStop = currentStopIndex > 0 ? stops[currentStopIndex - 1] : null
-
-              // Position truck between previous and current stop (or from depot to first stop)
-              const startX = prevStop ? prevStop.x : 10
-              const startY = prevStop ? prevStop.y : 50
-              const truckX = startX + (currentStop.x - startX) * 0.4 // 40% of the way to next stop
-              const truckY = startY + (currentStop.y - startY) * 0.4
-
-              // Notify parent of calculated position (only once per route change)
-              if (onTruckPositionCalculated) {
-                setTimeout(() => onTruckPositionCalculated({ x: truckX, y: truckY }), 0)
-              }
-
-              return (
-                <div
-                  className="absolute transition-all duration-700 ease-out z-20"
-                  style={{
-                    left: `${truckX}%`,
-                    top: `${truckY}%`,
-                    transform: "translate(-50%, -50%)"
-                  }}
-                >
-                  <div className="relative">
-                    {/* Truck icon with strong visual presence */}
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent shadow-xl ring-4 ring-accent/40 animate-pulse">
-                      <Truck className="h-6 w-6 text-accent-foreground" />
-                    </div>
-                    {/* Pulsing ring effect */}
-                    <div className="absolute inset-0 -z-10 animate-ping">
-                      <div className="h-12 w-12 rounded-full bg-accent opacity-30" />
-                    </div>
-                    {/* Label */}
-                    <div className="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-accent px-2 py-1 text-xs font-bold text-accent-foreground shadow-lg">
-                      Truck {selectedTruck}
-                    </div>
-                    {/* Direction indicator line to next stop */}
+                  {/* Pulsing ring effect */}
+                  <div className="absolute inset-0 -z-10 animate-ping">
+                    <div className="h-12 w-12 rounded-full bg-accent opacity-30" />
+                  </div>
+                  {/* Label */}
+                  <div className="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-accent px-2 py-1 text-xs font-bold text-accent-foreground shadow-lg">
+                    Truck {selectedTruck}
+                  </div>
+                  {/* Direction indicator line to next stop */}
+                  {activeTruckPosition.currentStop && (
                     <svg className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" width="100" height="100">
                       <line
                         x1="50"
                         y1="50"
-                        x2={50 + (currentStop.x - truckX) * 2}
-                        y2={50 + (currentStop.y - truckY) * 2}
+                        x2={50 + (activeTruckPosition.currentStop.x - activeTruckPosition.x) * 2}
+                        y2={50 + (activeTruckPosition.currentStop.y - activeTruckPosition.y) * 2}
                         stroke="oklch(0.65 0.2 145)"
                         strokeWidth="2"
                         strokeDasharray="4,4"
                         opacity="0.5"
                       />
                     </svg>
-                  </div>
+                  )}
                 </div>
-              )
-            })()}
+              </div>
+            )}
 
             {/* Route stops */}
             {stops.map((stop, index) => (
               <div
                 key={stop.id}
-                className="absolute cursor-pointer transition-all duration-200 hover:scale-110 hover:z-10"
-                style={{ left: `${stop.x}%`, top: `${stop.y}%`, transform: "translate(-50%, -50%)" }}
+                className="absolute cursor-pointer transition-all duration-200 hover:scale-110"
+                style={{
+                  left: `${stop.x}%`,
+                  top: `${stop.y}%`,
+                  transform: "translate(-50%, -50%)",
+                  zIndex: hoveredStop === stop.id ? 10000 : 100 + (stops.length - index),
+                }}
                 onClick={() => onStopSelect(stop.id)}
                 onMouseEnter={() => setHoveredStop(stop.id)}
                 onMouseLeave={() => setHoveredStop(null)}
@@ -404,7 +391,7 @@ export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningC
 
                 {/* Tooltip */}
                 {hoveredStop === stop.id && (
-                  <div className="absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-card p-3 shadow-xl border animate-in fade-in zoom-in-95 duration-200">
+                  <div className="absolute left-1/2 top-full z-[10000] mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-card p-3 shadow-xl border animate-in fade-in zoom-in-95 duration-200">
                     <p className="font-semibold text-foreground">{stop.name}</p>
                     <p className="text-xs text-muted-foreground">{stop.address}</p>
                     <div className="mt-2 flex items-center gap-2">

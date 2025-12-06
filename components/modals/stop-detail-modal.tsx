@@ -55,20 +55,16 @@ export function StopDetailModal({ open, onOpenChange, stop, onEditInstructions, 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <div className="flex items-start justify-between">
-            <div>
-              <DialogTitle className="text-lg">{stop.name}</DialogTitle>
-              <DialogDescription className="flex items-center gap-1 mt-1">
-                <MapPin className="h-3 w-3" />
-                {stop.address}
-              </DialogDescription>
-            </div>
-            <div className="flex gap-2">
-              <Badge className={priorityStyles[stop.priority]}>{stop.priority} priority</Badge>
-              <Badge className={statusStyles[stop.status]}>{stop.status}</Badge>
-            </div>
+        <DialogHeader className="space-y-2">
+          <DialogTitle className="text-lg">{stop.name}</DialogTitle>
+          <div className="flex items-center gap-2">
+            <Badge className={priorityStyles[stop.priority]}>{stop.priority} priority</Badge>
+            <Badge className={statusStyles[stop.status]}>{stop.status}</Badge>
           </div>
+          <DialogDescription className="flex items-center gap-1">
+            <MapPin className="h-3 w-3" />
+            {stop.address}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -186,7 +182,15 @@ export function StopDetailModal({ open, onOpenChange, stop, onEditInstructions, 
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onEditInstructions}>
+          <Button
+            variant="outline"
+            aria-disabled="true"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+            }}
+            className="cursor-default"
+          >
             <Edit className="mr-2 h-4 w-4" />
             Edit Instructions
           </Button>

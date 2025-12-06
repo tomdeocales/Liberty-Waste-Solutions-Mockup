@@ -106,11 +106,14 @@ export default function RoutePlannerPage() {
     })
   }, [selectedTruck, toast])
 
-  const handleStopSelect = useCallback((stopId: string) => {
-    const stop = stopsData.find((s) => s.id === stopId) || null
-    setSelectedStop(stop)
-    setShowStopModal(true)
-  }, [])
+  const handleStopSelect = useCallback(
+    (stopId: string) => {
+      const stop = stops.find((s) => s.id === stopId) || null
+      setSelectedStop(stop)
+      setShowStopModal(true)
+    },
+    [stops],
+  )
 
   const handleReroute = useCallback(() => {
     setShowTrafficModal(false)
