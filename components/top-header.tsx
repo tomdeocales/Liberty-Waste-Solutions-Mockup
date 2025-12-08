@@ -187,11 +187,14 @@ export function TopHeader({ onMenuToggle }: TopHeaderProps) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-            <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/settings?tab=profile" className="cursor-pointer w-full">
                 Profile
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/settings?tab=security" className="cursor-pointer w-full">
+                Settings
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
