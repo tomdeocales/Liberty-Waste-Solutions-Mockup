@@ -15,131 +15,133 @@ const navItems = [
   { href: "/customers", label: "Customer Insights", icon: Users },
 ]
 
-export function SidebarNav() {
+interface SidebarNavProps {
+  mobileOpen?: boolean
+  onMobileClose?: () => void
+}
+
+export function SidebarNav({ mobileOpen = false, onMobileClose }: SidebarNavProps = {}) {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
   const [hoveredItem, setHoveredItem] = useState<string | null>(null)
 
   return (
-    <aside
-      className={cn(
-        "fixed left-0 top-0 z-40 h-screen bg-sidebar text-sidebar-foreground transition-all duration-300 ease-in-out",
-        collapsed ? "w-16" : "w-64",
+    <>
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/30 backdrop-blur-sm lg:hidden"
+          role="presentation"
+          onClick={onMobileClose}
+        />
       )}
-    >
-      <div className="flex h-full flex-col">
-        {/* Logo */}
-        <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent transition-transform hover:scale-105">
-            <Truck className="h-5 w-5 text-accent-foreground" />
-          </div>
-          <div
-            className={cn(
-              "flex flex-col overflow-hidden transition-all duration-300",
-              collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
-            )}
-          >
-            <span className="text-sm font-semibold leading-tight whitespace-nowrap">Liberty Waste</span>
-            <span className="text-xs text-sidebar-foreground/70 whitespace-nowrap">Solutions</span>
-          </div>
-        </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 space-y-1 px-2 py-4">
-          {navItems.map((item, index) => {
-            const isActive = pathname === item.href
-            const isHovered = hoveredItem === item.href
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onMouseEnter={() => setHoveredItem(item.href)}
-                onMouseLeave={() => setHoveredItem(null)}
-                className={cn(
-                  "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
-                  isActive
-                    ? "bg-sidebar-accent text-sidebar-primary"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
-                )}
-                style={{
-                  animationDelay: `${index * 50}ms`,
-                }}
-              >
-                <item.icon
-                  className={cn(
-                    "h-5 w-5 shrink-0 transition-transform duration-200",
-                    (isActive || isHovered) && "scale-110",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "overflow-hidden transition-all duration-300 whitespace-nowrap",
-                    collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
-                  )}
-                >
-                  {item.label}
-                </span>
-                {/* Active indicator */}
-                {isActive && (
-                  <span
-                    className={cn(
-                      "absolute left-0 h-8 w-1 rounded-r-full bg-sidebar-primary transition-all",
-                      collapsed ? "opacity-100" : "opacity-0",
-                    )}
-                  />
-                )}
-              </Link>
-            )
-          })}
-        </nav>
-
-        {/* Footer */}
-        <div className="border-t border-sidebar-border p-2">
-          <Link
-            href="/settings"
-            className={cn(
-              "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
-              pathname.startsWith("/settings")
-                ? "bg-sidebar-accent text-sidebar-primary"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
-            )}
-          >
-            <Settings
+      <aside
+        className={cn(
+          "fixed left-0 top-0 z-40 h-screen bg-sidebar text-sidebar-foreground transition-all duration-300 ease-in-out transform",
+          collapsed ? "lg:w-16 w-64" : "w-64",
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+          "shadow-xl lg:shadow-none",
+        )}
+      >
+        <div className="flex h-full flex-col">
+          {/* Logo */}
+          <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent transition-transform hover:scale-105">
+              <Truck className="h-5 w-5 text-accent-foreground" />
+            </div>
+            <div
               className={cn(
-                "h-5 w-5 shrink-0 transition-transform duration-300 group-hover:rotate-90",
-                pathname.startsWith("/settings") && "scale-110",
-              )}
-            />
-            <span
-              className={cn(
-                "overflow-hidden transition-all duration-300 whitespace-nowrap",
+                "flex flex-col overflow-hidden transition-all duration-300",
                 collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
               )}
             >
-              Settings
-            </span>
-            {/* Active indicator */}
-            {pathname.startsWith("/settings") && (
+              <span className="text-sm font-semibold leading-tight whitespace-nowrap">Liberty Waste</span>
+              <span className="text-xs text-sidebar-foreground/70 whitespace-nowrap">Solutions</span>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 space-y-1 px-2 py-4">
+            {navItems.map((item, index) => {
+              const isActive = pathname === item.href
+              const isHovered = hoveredItem === item.href
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onMouseEnter={() => setHoveredItem(item.href)}
+                  onMouseLeave={() => setHoveredItem(null)}
+                  onClick={() => {
+                    if (onMobileClose) onMobileClose()
+                  }}
+                  className={cn(
+                    "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                    isActive
+                      ? "bg-sidebar-accent text-sidebar-primary"
+                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+                  )}
+                  style={{
+                    animationDelay: `${index * 50}ms`,
+                  }}
+                >
+                  <item.icon
+                    className={cn(
+                      "h-5 w-5 shrink-0 transition-transform duration-200",
+                      (isActive || isHovered) && "scale-110",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "overflow-hidden transition-all duration-300 whitespace-nowrap",
+                      collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                  {/* Active indicator */}
+                  {isActive && (
+                    <span
+                      className={cn(
+                        "absolute left-0 h-8 w-1 rounded-r-full bg-sidebar-primary transition-all",
+                        collapsed ? "opacity-100" : "opacity-0",
+                      )}
+                    />
+                  )}
+                </Link>
+              )
+            })}
+          </nav>
+
+          {/* Footer */}
+          <div className="border-t border-sidebar-border p-2">
+            <Link
+              href="/settings"
+              className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            >
+              <Settings className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:rotate-90" />
               <span
                 className={cn(
-                  "absolute left-0 h-8 w-1 rounded-r-full bg-sidebar-primary transition-all",
-                  collapsed ? "opacity-100" : "opacity-0",
+                  "overflow-hidden transition-all duration-300 whitespace-nowrap",
+                  collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
                 )}
-              />
-            )}
-          </Link>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCollapsed(!collapsed)}
-            className="mt-2 w-full justify-center text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground btn-press"
-          >
-            <span className={cn("transition-transform duration-300", collapsed ? "rotate-0" : "rotate-180")}>
-              <ChevronRight className="h-4 w-4" />
-            </span>
-          </Button>
+              >
+                Settings
+              </span>
+            </Link>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setCollapsed(!collapsed)}
+              className="mt-2 w-full justify-center text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground btn-press"
+            >
+              <span className={cn("transition-transform duration-300", collapsed ? "rotate-0" : "rotate-180")}>
+                <ChevronRight className="h-4 w-4" />
+              </span>
+            </Button>
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   )
 }

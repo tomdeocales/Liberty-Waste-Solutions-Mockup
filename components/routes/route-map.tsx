@@ -100,7 +100,7 @@ export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningC
   return (
     <Card className="h-full border-0 shadow-sm">
       <CardContent className="h-full p-4">
-        <div className="relative h-full min-h-[600px] overflow-hidden rounded-lg bg-secondary">
+        <div className="relative h-full min-h-[420px] md:min-h-[560px] lg:min-h-[600px] overflow-hidden rounded-lg bg-secondary">
           {/* Zoom controls */}
           <div className="absolute top-4 left-4 z-20 flex flex-col gap-1">
             <Button
@@ -374,7 +374,7 @@ export function RouteMap({ selectedTruck, stops, onStopSelect, onTrafficWarningC
                   left: `${stop.x}%`,
                   top: `${stop.y}%`,
                   transform: "translate(-50%, -50%)",
-                  zIndex: hoveredStop === stop.id ? 10000 : 100 + (stops.length - index),
+                  zIndex: hoveredStop === stop.id ? 12000 : 500 + index,
                 }}
                 onClick={() => onStopSelect(stop.id)}
                 onMouseEnter={() => setHoveredStop(stop.id)}

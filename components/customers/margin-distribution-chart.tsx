@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
 export function MarginDistributionChart({ customerId }: { customerId: string }) {
-  // Generate deterministic random data based on customerId
-  const seed = customerId.charCodeAt(customerId.length - 1)
+  const safeId = customerId || "fallback"
+  const seed = safeId.charCodeAt(safeId.length - 1)
   const data = [
     { range: "0-20%", count: (seed % 5) + 1 },
     { range: "20-30%", count: (seed % 8) + 2 },

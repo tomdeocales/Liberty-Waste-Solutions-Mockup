@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { Bell, Search, User, Send, Sparkles, AlertTriangle, Clock } from "lucide-react"
+import { Bell, Search, User, Send, Sparkles, AlertTriangle, Clock, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -17,9 +17,17 @@ import { Badge } from "@/components/ui/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/hooks/use-auth"
+import { useRouter } from "next/navigation"
 
-export function TopHeader() {
+interface TopHeaderProps {
+  onMenuToggle?: () => void
+}
+
+export function TopHeader({ onMenuToggle }: TopHeaderProps) {
   const { toast } = useToast()
+  const { logout } = useAuth()
+  const router = useRouter()
   const [notificationOpen, setNotificationOpen] = useState(false)
   const [subject, setSubject] = useState("Traffic advisory: Elm St closure")
   const [message, setMessage] = useState(
@@ -65,12 +73,30 @@ export function TopHeader() {
     setNotificationOpen(false)
   }
 
+  const handleLogout = () => {
+    logout()
+    router.replace("/login")
+    toast({
+      title: "Signed out",
+      description: "You have been logged out of the mock session.",
+    })
+  }
+
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6">
-      <div className="flex items-center gap-4">
-        <div className="relative">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-4 lg:px-6">
+      <div className="flex items-center gap-3 w-full">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden"
+          aria-label="Open navigation"
+          onClick={onMenuToggle}
+        >
+          <Menu className="h-5 w-5 text-muted-foreground" />
+        </Button>
+        <div className="relative w-full max-w-xl">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search routes, trucks, customers..." className="w-80 bg-secondary pl-10" />
+          <Input placeholder="Search routes, trucks, customers..." className="w-full bg-secondary pl-10" />
         </div>
       </div>
 
@@ -174,7 +200,7 @@ export function TopHeader() {
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Log out</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

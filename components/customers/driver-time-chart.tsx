@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts"
 
 export function DriverTimeChart({ customerId }: { customerId: string }) {
-  // Generate deterministic random data based on customerId
-  const seed = customerId.charCodeAt(customerId.length - 1)
+  const safeId = customerId || "fallback"
+  const seed = safeId.charCodeAt(safeId.length - 1)
   const driving = 30 + (seed % 30)
   const loading = 15 + (seed % 20)
   const waiting = 10 + (seed % 15)

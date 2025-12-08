@@ -54,7 +54,7 @@ export function StopDetailModal({ open, onOpenChange, stop, onEditInstructions, 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-md md:max-w-lg max-h-[85vh] flex flex-col">
         <DialogHeader className="space-y-2">
           <DialogTitle className="text-lg">{stop.name}</DialogTitle>
           <div className="flex items-center gap-2">
@@ -67,9 +67,9 @@ export function StopDetailModal({ open, onOpenChange, stop, onEditInstructions, 
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="flex-1 space-y-4 overflow-y-auto pr-1">
           {/* Mini map placeholder */}
-          <div className="relative h-32 rounded-lg bg-secondary overflow-hidden">
+          <div className="relative h-28 sm:h-32 rounded-lg bg-secondary overflow-hidden">
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center">
                 <MapPin className="h-8 w-8 mx-auto text-accent" />

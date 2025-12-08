@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 export function ServiceFrequencyChart({ customerId }: { customerId: string }) {
-  // Generate deterministic random data based on customerId
-  const seed = customerId.charCodeAt(customerId.length - 1)
+  const safeId = customerId || "fallback"
+  const seed = safeId.charCodeAt(safeId.length - 1)
   const heatmapData = [
     { day: "Mon", weeks: [(seed % 5) + 1, (seed % 4) + 1, (seed % 3) + 2, (seed % 5)] },
     { day: "Tue", weeks: [(seed % 3) + 1, (seed % 5) + 1, (seed % 4) + 1, (seed % 3) + 2] },

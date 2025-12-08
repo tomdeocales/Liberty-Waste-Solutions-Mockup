@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect, useRef } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -24,6 +24,7 @@ import {
   Timer,
   Fuel,
   Star,
+  User,
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
@@ -220,6 +221,7 @@ export function ManifestViewer() {
   const [skipReason, setSkipReason] = useState("")
   const [stops, setStops] = useState(manifestData)
   const [isSending, setIsSending] = useState(false)
+  const editTextareaRef = useRef<HTMLTextAreaElement | null>(null)
 
   const currentStops = stops[selectedTruck] || []
   const truckInfo = trucksInfo.find((t) => t.id === selectedTruck)
@@ -309,18 +311,28 @@ export function ManifestViewer() {
     })
   }
 
+  // Place caret at end when editing instructions for realism
+  useEffect(() => {
+    if (editModalOpen && editTextareaRef.current) {
+      const el = editTextareaRef.current
+      const length = el.value.length
+      el.focus()
+      el.setSelectionRange(length, length)
+    }
+  }, [editModalOpen, editInstructions])
+
   return (
     <>
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <div className="min-w-0">
               <CardTitle className="text-lg font-semibold">Driver Manifest</CardTitle>
               <p className="text-sm text-muted-foreground">View and manage stop sequences</p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
               <Select value={selectedTruck} onValueChange={setSelectedTruck}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="w-full sm:w-[180px]">
                   <SelectValue placeholder="Select truck" />
                 </SelectTrigger>
                 <SelectContent>
@@ -334,13 +346,13 @@ export function ManifestViewer() {
                   ))}
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm" onClick={handleDownload}>
+              <Button variant="outline" size="sm" className="hidden sm:inline-flex" onClick={handleDownload}>
                 <Download className="mr-2 h-4 w-4" />
                 Download PDF
               </Button>
               <Button
                 size="sm"
-                className="bg-accent text-accent-foreground hover:bg-accent/90"
+                className="hidden sm:inline-flex bg-accent text-accent-foreground hover:bg-accent/90"
                 onClick={handleSendToDriver}
                 disabled={isSending}
               >
@@ -358,37 +370,37 @@ export function ManifestViewer() {
               </Button>
             </div>
           </div>
-        </CardHeader>
-        <CardContent>
-          {/* Truck Info Bar */}
-          <div className="mb-6 flex items-center justify-between rounded-lg bg-primary p-4 text-primary-foreground">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary-foreground/10 text-xl font-bold">
-                {selectedTruck}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold">{truckInfo?.driver}</p>
-                  <div className="flex items-center gap-1">
-                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                    <span className="text-sm">{truckInfo?.rating}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-sm text-primary-foreground/70">
-                  <span>Capacity: {truckInfo?.capacity}</span>
-                  <span className="flex items-center gap-1">
-                    <Fuel className="h-3 w-3" />
-                    {truckInfo?.fuelLevel}%
-                  </span>
+      </CardHeader>
+      <CardContent>
+        {/* Truck Info Bar */}
+        <div className="mb-6 flex flex-col gap-4 rounded-lg bg-primary p-4 text-primary-foreground sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary-foreground/10 text-xl font-bold">
+              {selectedTruck}
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <p className="font-semibold truncate">{truckInfo?.driver}</p>
+                <div className="flex items-center gap-1">
+                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                  <span className="text-sm">{truckInfo?.rating}</span>
                 </div>
               </div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-primary-foreground/70">
+                <span>Capacity: {truckInfo?.capacity}</span>
+                <span className="flex items-center gap-1">
+                  <Fuel className="h-3 w-3" />
+                  {truckInfo?.fuelLevel}%
+                </span>
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-2xl font-bold">
-                {completedCount}/{totalCount}
-              </p>
-              <p className="text-sm text-primary-foreground/70">stops completed</p>
-            </div>
+          </div>
+          <div className="text-right sm:text-right">
+            <p className="text-2xl font-bold">
+              {completedCount}/{totalCount}
+            </p>
+            <p className="text-sm text-primary-foreground/70">stops completed</p>
+          </div>
           </div>
 
           {/* Stops List */}
@@ -404,7 +416,7 @@ export function ManifestViewer() {
                 <div
                   key={stop.id}
                   className={cn(
-                    "flex items-start gap-4 rounded-lg border p-4 transition-all",
+                    "flex flex-col gap-3 rounded-lg border p-4 transition-all sm:flex-row sm:items-start sm:gap-4",
                     stop.status === "completed" && "border-accent/30 bg-accent/5",
                     stop.status === "in-progress" && "border-primary/30 bg-primary/5 ring-1 ring-primary/20",
                     stop.status === "pending" && "border-border bg-secondary/30",
@@ -436,10 +448,10 @@ export function ManifestViewer() {
                   </div>
 
                   {/* Stop Details */}
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <div className="flex items-center gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
                           <h4 className="font-semibold">{stop.customer}</h4>
                           <Badge variant="outline" className="text-xs">
                             <Package className="mr-1 h-3 w-3" />
@@ -452,13 +464,13 @@ export function ManifestViewer() {
                             <Badge className="bg-destructive/10 text-destructive text-xs">Skipped</Badge>
                           )}
                         </div>
-                        <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+                        <div className="flex items-start gap-1 text-sm text-muted-foreground">
                           <MapPin className="h-3 w-3" />
-                          {stop.address}
+                          <span className="break-words">{stop.address}</span>
                         </div>
                         {stop.contactPerson && (
-                          <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
-                            <span className="flex items-center gap-1">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                            <span className="flex items-center gap-1 whitespace-nowrap">
                               <Phone className="h-3 w-3" />
                               {stop.contactPerson}
                             </span>
@@ -466,14 +478,14 @@ export function ManifestViewer() {
                           </div>
                         )}
                       </div>
-                      <div className="text-right">
+                      <div className="text-left sm:text-right flex-none space-y-1">
                         <div className="flex items-center gap-1 text-sm">
                           <Clock className="h-3 w-3 text-muted-foreground" />
                           <span className="font-medium">{stop.eta}</span>
                         </div>
                         {stop.completedAt && <p className="mt-1 text-xs text-accent">Completed: {stop.completedAt}</p>}
                         {stop.travelTime && (
-                          <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1">
                               <Navigation className="h-3 w-3" />
                               {stop.travelTime}
@@ -488,7 +500,7 @@ export function ManifestViewer() {
                     </div>
 
                     {/* Instructions */}
-                    <div className="mt-2 flex items-start gap-1 rounded bg-muted/50 p-2 text-xs text-muted-foreground">
+                    <div className="mt-2 flex items-start gap-1 rounded bg-muted/50 p-2 text-xs text-muted-foreground break-words">
                       <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
                       {stop.instructions}
                     </div>
@@ -503,7 +515,7 @@ export function ManifestViewer() {
 
                     {/* Actions for in-progress and pending stops */}
                     {(stop.status === "in-progress" || stop.status === "pending") && (
-                      <div className="mt-3 flex items-center gap-2">
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
                         {stop.status === "in-progress" && (
                           <Button
                             size="sm"
@@ -535,18 +547,46 @@ export function ManifestViewer() {
             </div>
           )}
         </CardContent>
+        {/* Mobile action bar */}
+        <div className="mt-4 flex flex-col gap-2 sm:hidden px-4 pb-4">
+          <Button variant="outline" size="sm" className="w-full" onClick={handleDownload}>
+            <Download className="mr-2 h-4 w-4" />
+            Download PDF
+          </Button>
+          <Button
+            size="sm"
+            className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+            onClick={handleSendToDriver}
+            disabled={isSending}
+          >
+            {isSending ? (
+              <>
+                <span className="animate-spin mr-2">●</span>
+                Sending...
+              </>
+            ) : (
+              <>
+                <Send className="mr-2 h-4 w-4" />
+                Send to Driver
+              </>
+            )}
+          </Button>
+        </div>
       </Card>
 
       {/* PDF Preview Modal */}
       <Dialog open={pdfModalOpen} onOpenChange={setPdfModalOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-[96vw] sm:max-w-2xl px-0 sm:px-6">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
-              Manifest Preview - Truck {selectedTruck}
+            <DialogTitle className="flex items-start gap-3 break-words leading-snug pl-6 pr-2 sm:pl-0">
+              <FileText className="h-5 w-5 shrink-0 mt-0.5 ml-1 sm:ml-0" />
+              <span className="block text-left break-words">
+                Manifest Preview - Truck{" "}
+                <span className="block sm:inline">{selectedTruck}</span>
+              </span>
             </DialogTitle>
           </DialogHeader>
-          <div className="rounded-lg border bg-white p-6">
+          <div className="mx-4 sm:mx-0 rounded-lg border bg-white p-4 sm:p-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b pb-4">
                 <div>
@@ -595,7 +635,7 @@ export function ManifestViewer() {
               </table>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="px-4 sm:px-0">
             <Button variant="outline" onClick={() => setPdfModalOpen(false)}>
               Close
             </Button>
@@ -618,7 +658,7 @@ export function ManifestViewer() {
 
       {/* Edit Instructions Modal */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-[92vw] sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Edit Stop Instructions</DialogTitle>
           </DialogHeader>
@@ -630,6 +670,7 @@ export function ManifestViewer() {
             <div>
               <label className="text-sm font-medium">Instructions</label>
               <Textarea
+                ref={editTextareaRef}
                 value={editInstructions}
                 onChange={(e) => setEditInstructions(e.target.value)}
                 className="mt-1"
@@ -650,7 +691,7 @@ export function ManifestViewer() {
 
       {/* Skip Stop Modal */}
       <Dialog open={skipModalOpen} onOpenChange={setSkipModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-[92vw] sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-destructive">Skip Stop</DialogTitle>
           </DialogHeader>

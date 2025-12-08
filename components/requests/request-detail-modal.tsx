@@ -97,14 +97,14 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 gap-0">
-        <DialogHeader className="p-6 pb-2">
-          <div className="flex items-start justify-between pr-8">
-            <div>
+      <DialogContent className="max-w-[96vw] sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 gap-0">
+        <DialogHeader className="px-4 sm:px-6 pt-4 pb-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <div className="min-w-0">
               <DialogTitle className="text-lg">Service Request {request.id}</DialogTitle>
               <p className="text-sm text-muted-foreground mt-1">Submitted {request.requestedAt}</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge className={priorityColors[request.priority as keyof typeof priorityColors]}>
                 {request.priority} Priority
               </Badge>
@@ -124,12 +124,12 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
           </div>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 px-6">
+        <div className="flex-1 overflow-auto px-4 sm:px-6">
           {!showTruckSelection ? (
-            <div className="space-y-4 py-2">
+            <div className="space-y-4 py-2 pb-5">
               {/* Customer Info Card */}
               <div className="rounded-lg border bg-secondary/30 p-4">
-                <div className="flex items-start justify-between">
+                <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-lg">{request.customer}</h3>
                     <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
@@ -170,7 +170,7 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
               </div>
 
               {/* Details Grid */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-lg border p-3 text-center">
                   <Package className="h-4 w-4 mx-auto text-muted-foreground" />
                   <p className="mt-1 font-bold">{request.containerSize}</p>
@@ -230,7 +230,7 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
               {request.attachments.length > 0 && (
                 <div>
                   <h4 className="mb-2 text-sm font-medium">Attachments ({request.attachments.length})</h4>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {request.attachments.map((attachment, i) => (
                       <button
                         key={i}
@@ -257,7 +257,7 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
               )}
             </div>
           ) : (
-            <div className="space-y-4 py-2">
+            <div className="space-y-4 py-2 pb-5">
               <p className="text-sm text-muted-foreground">
                 Select the best truck to add this stop. AI recommends based on proximity, capacity, and shift time
                 remaining.
@@ -358,7 +358,7 @@ export function RequestDetailModal({ request, open, onClose, onStatusChange }: R
               </div>
             </div>
           )}
-        </ScrollArea>
+        </div>
 
         <Separator className="my-2" />
 
