@@ -1,11 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { LayoutDashboard, Map, FileText, ClipboardList, Users, Truck, Settings, ChevronRight } from "lucide-react"
+import { LayoutDashboard, Map, FileText, ClipboardList, Users, Truck, Settings, LogOut } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { useAuth } from "@/hooks/use-auth"
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -22,6 +23,8 @@ interface SidebarNavProps {
 
 export function SidebarNav({ mobileOpen = false, onMobileClose }: SidebarNavProps = {}) {
   const pathname = usePathname()
+  const router = useRouter()
+  const { logout } = useAuth()
   const [collapsed, setCollapsed] = useState(false)
   const [hoveredItem, setHoveredItem] = useState<string | null>(null)
 
@@ -115,30 +118,45 @@ export function SidebarNav({ mobileOpen = false, onMobileClose }: SidebarNavProp
 
           {/* Footer */}
           <div className="border-t border-sidebar-border p-2">
-            <Link
-              href="/settings"
-              className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-            >
-              <Settings className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:rotate-90" />
-              <span
+            <div className="flex items-center gap-2">
+              <Link
+                href="/settings"
                 className={cn(
-                  "overflow-hidden transition-all duration-300 whitespace-nowrap",
-                  collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
+                  "group flex flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 hover:bg-sidebar-accent",
+                  pathname === "/settings"
+                    ? "bg-sidebar-accent text-sidebar-primary"
+                    : "text-sidebar-foreground/70 hover:text-sidebar-foreground",
                 )}
+              >
+                <Settings
+                  className={cn(
+                    "h-5 w-5 shrink-0 transition-transform duration-300 group-hover:rotate-90",
+                    pathname === "/settings" && "text-sidebar-primary",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "overflow-hidden transition-all duration-300 whitespace-nowrap",
+                    collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
+                  )}
               >
                 Settings
               </span>
             </Link>
             <Button
               variant="ghost"
-              size="sm"
-              onClick={() => setCollapsed(!collapsed)}
-              className="mt-2 w-full justify-center text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground btn-press"
+              size="icon"
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-accent/40 text-sidebar-foreground transition hover:bg-sidebar-accent hover:text-white"
+              title="Log out"
+              onClick={() => {
+                logout()
+                if (onMobileClose) onMobileClose()
+                router.replace("/login")
+              }}
             >
-              <span className={cn("transition-transform duration-300", collapsed ? "rotate-0" : "rotate-180")}>
-                <ChevronRight className="h-4 w-4" />
-              </span>
+              <LogOut className="h-4 w-4" />
             </Button>
+          </div>
           </div>
         </div>
       </aside>

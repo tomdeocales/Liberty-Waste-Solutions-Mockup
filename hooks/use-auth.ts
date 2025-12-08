@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react"
 
 const STORAGE_KEY = "mock_auth"
-const MOCK_USER = { email: "demo@libertywaste.com", password: "waste123", name: "Dispatch Admin" }
 
 export interface AuthUser {
   email: string
@@ -27,13 +26,14 @@ export function useAuth() {
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {
-    if (email === MOCK_USER.email && password === MOCK_USER.password) {
-      const authUser = { email: MOCK_USER.email, name: MOCK_USER.name }
+    // Accept any non-empty credentials for mock auth
+    if (email && password) {
+      const authUser = { email, name: "Dispatch Admin" }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(authUser))
       setUser(authUser)
       return { success: true }
     }
-    return { success: false, error: "Invalid credentials" }
+    return { success: false, error: "Please provide email and password" }
   }, [])
 
   const logout = useCallback(() => {

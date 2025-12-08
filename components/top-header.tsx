@@ -194,11 +194,6 @@ export function TopHeader({ onMenuToggle }: TopHeaderProps) {
                 Profile
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/settings?tab=security" className="cursor-pointer w-full">
-                Settings
-              </Link>
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
           </DropdownMenuContent>
