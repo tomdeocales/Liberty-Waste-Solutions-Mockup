@@ -22,6 +22,7 @@ export default function SettingsPage() {
     const pathname = usePathname()
 
     const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "profile")
+    const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
     useEffect(() => {
         const tabFromUrl = searchParams.get("tab")
@@ -39,10 +40,10 @@ export default function SettingsPage() {
 
     return (
         <div className="min-h-screen bg-background">
-            <SidebarNav />
-            <div className="ml-64">
-                <TopHeader />
-                <main className="p-6">
+            <SidebarNav mobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
+            <div className="lg:ml-64 transition-[margin] duration-300">
+                <TopHeader onMenuToggle={() => setMobileNavOpen(true)} />
+                <main className="p-4 lg:p-6">
                     <div className="mb-6">
                         <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
                         <p className="text-muted-foreground">Manage your account settings and system preferences.</p>
@@ -50,7 +51,7 @@ export default function SettingsPage() {
 
                     <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
                         {/* ... rest of the component ... */}
-                        <TabsList>
+                        <TabsList className="flex flex-wrap gap-2 mb-3 lg:mb-0">
                             <TabsTrigger value="profile" className="flex items-center gap-2">
                                 <User className="h-4 w-4" />
                                 Profile
@@ -70,7 +71,7 @@ export default function SettingsPage() {
                         </TabsList>
 
                         {/* Profile Settings */}
-                        <TabsContent value="profile">
+                        <TabsContent value="profile" className="mt-6">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Profile Information</CardTitle>
@@ -104,7 +105,7 @@ export default function SettingsPage() {
                         </TabsContent>
 
                         {/* Notification Settings */}
-                        <TabsContent value="notifications">
+                        <TabsContent value="notifications" className="mt-6">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Notification Preferences</CardTitle>
@@ -113,45 +114,49 @@ export default function SettingsPage() {
                                 <CardContent className="space-y-6">
                                     <div className="space-y-4">
                                         <h3 className="text-sm font-medium text-muted-foreground">Email Notifications</h3>
-                                        <div className="flex items-center justify-between rounded-lg border p-4">
-                                            <div className="space-y-0.5">
-                                                <Label className="text-base">High Priority Alerts</Label>
-                                                <p className="text-sm text-muted-foreground">
-                                                    Receive emails for high priority service requests.
-                                                </p>
+                                        <div className="flex flex-col gap-3">
+                                            <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+                                                <div className="space-y-0.5">
+                                                    <Label className="text-base">High Priority Alerts</Label>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        Receive emails for high priority service requests.
+                                                    </p>
+                                                </div>
+                                                <Switch defaultChecked className="ml-auto sm:ml-0" />
                                             </div>
-                                            <Switch defaultChecked />
-                                        </div>
-                                        <div className="flex items-center justify-between rounded-lg border p-4">
-                                            <div className="space-y-0.5">
-                                                <Label className="text-base">Daily Reports</Label>
-                                                <p className="text-sm text-muted-foreground">
-                                                    Receive a daily summary of fleet performance.
-                                                </p>
+                                            <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+                                                <div className="space-y-0.5">
+                                                    <Label className="text-base">Daily Reports</Label>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        Receive a daily summary of fleet performance.
+                                                    </p>
+                                                </div>
+                                                <Switch defaultChecked className="ml-auto sm:ml-0" />
                                             </div>
-                                            <Switch defaultChecked />
                                         </div>
                                     </div>
                                     <Separator />
                                     <div className="space-y-4">
                                         <h3 className="text-sm font-medium text-muted-foreground">System Alerts</h3>
-                                        <div className="flex items-center justify-between rounded-lg border p-4">
-                                            <div className="space-y-0.5">
-                                                <Label className="text-base">Driver Status Changes</Label>
-                                                <p className="text-sm text-muted-foreground">
-                                                    Notify when a driver changes status (e.g., Idle to Active).
-                                                </p>
+                                        <div className="flex flex-col gap-3">
+                                            <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+                                                <div className="space-y-0.5">
+                                                    <Label className="text-base">Driver Status Changes</Label>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        Notify when a driver changes status (e.g., Idle to Active).
+                                                    </p>
+                                                </div>
+                                                <Switch defaultChecked className="ml-auto sm:ml-0" />
                                             </div>
-                                            <Switch defaultChecked />
-                                        </div>
-                                        <div className="flex items-center justify-between rounded-lg border p-4">
-                                            <div className="space-y-0.5">
-                                                <Label className="text-base">Route Deviations</Label>
-                                                <p className="text-sm text-muted-foreground">
-                                                    Alert when a truck deviates significantly from the planned route.
-                                                </p>
+                                            <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+                                                <div className="space-y-0.5">
+                                                    <Label className="text-base">Route Deviations</Label>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        Alert when a truck deviates significantly from the planned route.
+                                                    </p>
+                                                </div>
+                                                <Switch className="ml-auto sm:ml-0" />
                                             </div>
-                                            <Switch />
                                         </div>
                                     </div>
                                     <div className="flex justify-end">
@@ -162,7 +167,7 @@ export default function SettingsPage() {
                         </TabsContent>
 
                         {/* Security Settings */}
-                        <TabsContent value="security">
+                        <TabsContent value="security" className="mt-6">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Security Settings</CardTitle>
@@ -184,14 +189,14 @@ export default function SettingsPage() {
                                         </div>
                                     </div>
                                     <Separator />
-                                    <div className="flex items-center justify-between rounded-lg border p-4">
+                                    <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
                                         <div className="space-y-0.5">
                                             <Label className="text-base">Two-Factor Authentication</Label>
                                             <p className="text-sm text-muted-foreground">
                                                 Add an extra layer of security to your account.
                                             </p>
                                         </div>
-                                        <Button variant="outline">Enable 2FA</Button>
+                                        <Button variant="outline" className="ml-auto sm:ml-0">Enable 2FA</Button>
                                     </div>
                                     <div className="flex justify-end">
                                         <Button className="bg-accent text-accent-foreground hover:bg-accent/90">Update Password</Button>
@@ -201,7 +206,7 @@ export default function SettingsPage() {
                         </TabsContent>
 
                         {/* System Settings */}
-                        <TabsContent value="system">
+                        <TabsContent value="system" className="mt-6">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>System Preferences</CardTitle>
@@ -209,27 +214,27 @@ export default function SettingsPage() {
                                 </CardHeader>
                                 <CardContent className="space-y-6">
                                     <div className="space-y-4">
-                                        <div className="flex items-center justify-between rounded-lg border p-4">
+                                        <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
                                             <div className="space-y-0.5">
                                                 <Label className="text-base">Dark Mode</Label>
                                                 <p className="text-sm text-muted-foreground">
                                                     Toggle dark mode for the dashboard interface.
                                                 </p>
                                             </div>
-                                            <Switch />
+                                            <Switch className="ml-auto sm:ml-0" />
                                         </div>
-                                        <div className="flex items-center justify-between rounded-lg border p-4">
+                                        <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
                                             <div className="space-y-0.5">
                                                 <Label className="text-base">Compact Mode</Label>
                                                 <p className="text-sm text-muted-foreground">
                                                     Reduce spacing to show more data on screen.
                                                 </p>
                                             </div>
-                                            <Switch />
+                                            <Switch className="ml-auto sm:ml-0" />
                                         </div>
                                         <div className="space-y-2">
                                             <Label>Default Map View</Label>
-                                            <div className="grid grid-cols-3 gap-4">
+                                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                                 <Button variant="outline" className="justify-start">Street</Button>
                                                 <Button variant="outline" className="justify-start">Satellite</Button>
                                                 <Button variant="outline" className="justify-start">Hybrid</Button>
