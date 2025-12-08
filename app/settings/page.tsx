@@ -11,12 +11,12 @@ import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Bell, Lock, User, Globe, Shield } from "lucide-react"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 
 // ... existing imports
 
-export default function SettingsPage() {
+function SettingsPageContent() {
     const searchParams = useSearchParams()
     const router = useRouter()
     const pathname = usePathname()
@@ -252,4 +252,12 @@ export default function SettingsPage() {
             </div>
         </div>
     )
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background p-6 text-sm text-muted-foreground">Loading settings...</div>}>
+      <SettingsPageContent />
+    </Suspense>
+  )
 }
