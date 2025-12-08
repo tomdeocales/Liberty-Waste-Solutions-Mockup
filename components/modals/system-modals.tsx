@@ -58,7 +58,9 @@ export function CustomerNoteModal({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={onSave}>Save note</Button>
+          <Button className="bg-accent text-accent-foreground hover:bg-accent/90" onClick={onSave}>
+            Save note
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
