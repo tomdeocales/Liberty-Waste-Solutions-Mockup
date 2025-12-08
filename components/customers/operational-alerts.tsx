@@ -324,11 +324,11 @@ export function OperationalAlerts() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-accent hover:text-accent bg-transparent"
+                            className="text-accent bg-transparent hover:bg-accent hover:text-accent-foreground group"
                             onClick={() => handleResolveClick(alert)}
                           >
-                            <CheckCircle2 className="h-4 w-4 mr-1" />
-                            Mark as Resolved
+                            <CheckCircle2 className="h-4 w-4 mr-1 transition-colors group-hover:text-accent-foreground" />
+                            <span className="transition-colors group-hover:text-accent-foreground">Mark as Resolved</span>
                           </Button>
                         </div>
                       </div>
@@ -349,7 +349,7 @@ export function OperationalAlerts() {
 
       {/* Resolve Alert Modal */}
       <Dialog open={resolveModalOpen} onOpenChange={setResolveModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[90vw] sm:w-full max-w-md sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-accent" />

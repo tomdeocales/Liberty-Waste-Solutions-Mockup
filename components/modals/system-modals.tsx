@@ -36,13 +36,13 @@ export function CustomerNoteModal({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-w-[94vw] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Add note for {customerName}</DialogTitle>
           <DialogDescription>Capture field feedback, service constraints, or customer preferences.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <Badge variant="outline">Avg fill: 78%</Badge>
             <Badge variant="outline">Prefers before 11 AM</Badge>
             <Badge variant="secondary">Site Manager: John Alvarez</Badge>
@@ -210,13 +210,47 @@ export function MaintenanceWarningModal(props: BaseModalProps) {
 }
 
 export function ResolveAlertModal(props: BaseModalProps) {
+  const { toast } = useToast()
   return (
-    <GenericModal
-      {...props}
-      title="Resolve Alert"
-      description="Mark the alert as resolved and capture notes for the audit log."
-      primaryLabel="Mark resolved"
-    />
+    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+      <DialogContent className="w-[90vw] sm:w-full max-w-md sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Resolve Alert</DialogTitle>
+          <DialogDescription>Mark the alert as resolved and capture notes for the audit log.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <Clock className="h-4 w-4 text-primary" />
+            <span>Recorded resolution time and user</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Truck className="h-4 w-4 text-accent" />
+            <span>Impact cleared for affected routes</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-amber-600" />
+            <span>Alert history remains in audit log</span>
+          </div>
+          <Textarea placeholder="Add resolution notes (optional)" rows={3} />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => props.onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() => {
+              toast({
+                title: "Alert resolved",
+                description: "Resolution recorded with notes.",
+              })
+              props.onOpenChange(false)
+            }}
+          >
+            Mark resolved
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -224,7 +258,7 @@ export function DeleteConfirmationModal(props: BaseModalProps) {
   const { toast } = useToast()
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-w-[94vw] sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Delete item?</DialogTitle>
           <DialogDescription>This action cannot be undone. A record will be kept in the audit log.</DialogDescription>
