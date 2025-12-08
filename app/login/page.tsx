@@ -135,7 +135,7 @@ export default function LoginPage() {
             </form>
           </CardContent>
 
-          <CardFooter className={cn("bg-muted/50 border-t flex flex-col gap-2 text-center text-xs text-muted-foreground")}>
+          <CardFooter className={cn("bg-muted/50 border-t flex flex-col gap-2 text-center text-xs text-muted-foreground pb-6")}>
             <p>
               Don&apos;t have an account? <span className="text-primary font-medium">Request access</span>
             </p>

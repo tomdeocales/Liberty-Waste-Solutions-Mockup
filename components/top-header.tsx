@@ -116,8 +116,8 @@ export function TopHeader({ onMenuToggle }: TopHeaderProps) {
               </Badge>
             </Button>
           </PopoverTrigger>
-          <PopoverContent side="bottom" align="end" className="w-[360px]">
-            <div className="flex items-center justify-between mb-2">
+          <PopoverContent side="bottom" align="end" className="w-[280px] max-w-[80vw] sm:w-[360px] sm:max-w-none">
+            <div className="flex items-center justify-between mb-2 sm:mb-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-accent" />
                 <div>
@@ -130,11 +130,11 @@ export function TopHeader({ onMenuToggle }: TopHeaderProps) {
               </Button>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 text-sm max-h-[260px] overflow-auto pr-1 sm:max-h-none sm:pr-0">
               {notifications.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-lg border bg-secondary/40 p-3 text-sm hover:border-accent transition"
+                  className="rounded-lg border bg-secondary/40 p-2.5 hover:border-accent transition"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -161,15 +161,15 @@ export function TopHeader({ onMenuToggle }: TopHeaderProps) {
               ))}
             </div>
 
-            <div className="mt-3 border-t pt-3 space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">Send broadcast</p>
-              <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" />
-              <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} placeholder="Message" />
+            <div className="mt-3 border-t pt-3 space-y-2 text-xs sm:text-sm sm:space-y-3">
+              <p className="text-[11px] sm:text-xs font-medium text-muted-foreground">Send broadcast</p>
+              <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject" className="h-8 text-xs sm:h-9 sm:text-sm" />
+              <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={2} className="text-xs sm:text-sm sm:min-h-[96px]" placeholder="Message" />
               <div className="flex items-center justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setNotificationOpen(false)}>
+                <Button variant="ghost" size="sm" className="h-8 px-3 text-xs sm:h-9 sm:px-4 sm:text-sm" onClick={() => setNotificationOpen(false)}>
                   Cancel
                 </Button>
-                <Button size="sm" onClick={handleSend}>
+                <Button size="sm" className="h-8 px-3 text-xs sm:h-9 sm:px-4 sm:text-sm" onClick={handleSend}>
                   <Send className="mr-2 h-4 w-4" />
                   Send
                 </Button>
